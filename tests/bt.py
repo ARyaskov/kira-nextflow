@@ -244,6 +244,21 @@ def integration():
         case("annotate", [SITES, str(folder("db-build") / "db-build.ani")], "FromANI", columns="INFO/DP"),
     ], "workers")
     verify_workers(export)
+    verify_shards()
+
+
+def verify_shards():
+    workflow = PROBE.with_name("shards.nf")
+    shutil.copyfile(ROOT / workflow, workflow)
+    run("nextflow", "run", workflow, "-with-trace", "shards.tsv")
+    assert Path("shards.tsv").read_text().count("COMPLETED") == 5
+    run("kira-bt", "solid", "--aligner-ref", REF, "--aligner-r1", "many1.fq", "--aligner-r2", "many2.fq",
+        "--aligner-rg", r"ID:Shards\tSM:Shards", "--threads", "2", "--window-mb", "1",
+        "--mpileup-max-depth", "12", "--call", "-o", "many.vcf")
+    collected, = Path("work").glob("*/*/Shards.bt/Shards.vcf")
+    expected = records(Path("many.vcf"))
+    assert expected and records(collected) == expected
+    print("Verified the full five-stage SOLID job chain against the windowed CLI", flush=True)
 
 
 def verify_workers(export):
