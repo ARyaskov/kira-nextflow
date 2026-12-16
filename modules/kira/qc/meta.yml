@@ -1,0 +1,72 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/qc
+version: 0.1.0
+kind: Process
+description: Run kira-qc 0.5.0 on single, paired or interleaved FASTQ files.
+keywords: [fastq, quality-control, fastqc]
+license: Apache-2.0
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-qc:
+      description: FastQC-compatible quality control for FASTQ files.
+      homepage: https://github.com/ARyaskov/kira-qc
+      documentation: https://github.com/ARyaskov/kira-qc/tree/v0.5.0/docs
+      tool_dev_url: https://github.com/ARyaskov/kira-qc
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata including a unique safe string id.
+    - name: layout
+      type: string
+      enum: [single, paired, interleaved]
+      description: Explicit organization of the reads.
+    - name: reads
+      type: file
+      description: List of FASTQ paths, one file or ordered R1 and R2 for paired.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Unchanged sample metadata.
+    - name: data
+      type: file
+      pattern: '*_fastqc/fastqc_data.txt'
+      description: FastQC data tables, one per report.
+  - - *meta
+    - name: summary
+      type: file
+      pattern: '*_fastqc/summary.txt'
+      description: Module status summaries, one per report.
+  - - *meta
+    - name: report_html
+      type: file
+      pattern: '*_fastqc/fastqc_report.html'
+      description: Extracted HTML files, one per report.
+  - - *meta
+    - name: json
+      type: file
+      pattern: '*_fastqc/kira_qc.json'
+      description: JSON reports with metrics and provenance, one per report.
+  - - *meta
+    - name: html
+      type: file
+      pattern: '*_fastqc.html'
+      description: Standalone HTML files, one per report.
+  - - *meta
+    - name: zip
+      type: file
+      pattern: '*_fastqc.zip'
+      description: ZIP archives, one per report.
+  - - *meta
+    - name: paired_summary
+      type: file
+      pattern: '*_paired_summary.tsv'
+      description: Joint mate statistics or null for single input.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact kira-qc version line.
