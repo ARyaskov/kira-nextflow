@@ -1,0 +1,86 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/scg
+version: 0.1.0
+kind: Process
+description: Analyze or filter sparse single-cell count matrices with kira-scg 0.5.1.
+license: Apache-2.0
+keywords: [single-cell, count-matrix, quality-control, anndata]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-scg:
+      description: Sparse single-cell RNA expression analysis.
+      homepage: https://github.com/ARyaskov/kira-scg
+      documentation: https://github.com/ARyaskov/kira-scg/tree/v0.5.1/docs
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata with a unique safe string id.
+    - name: mode
+      type: string
+      enum: [analyze, qc]
+      description: Integrated analysis or standalone filtering.
+    - name: matrix
+      type: file
+      description: One path to a 10x MEX directory, Cell Ranger HDF5 or AnnData H5AD.
+    - name: options
+      type: map
+      description: Validated mode-specific parameters or an empty map for upstream defaults.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original sample metadata.
+    - name: results
+      type: directory
+      pattern: '*.scg'
+      description: Complete sample-specific output directory.
+  - - *meta
+    - name: summary
+      type: file
+      pattern: '*.scg/summary.json'
+      description: Native summary with the schema of the selected command.
+  - - *meta
+    - name: cells
+      type: file
+      description: Retained cells in analysis mode or all input cells with decisions in qc mode.
+  - - *meta
+    - name: h5ad
+      type: file
+      pattern: '*.scg/*.h5ad'
+      description: Analysis or filtered AnnData file.
+  - - *meta
+    - name: config
+      type: file
+      description: Resolved analysis configuration or null for qc.
+  - - *meta
+    - name: pipeline_step
+      type: file
+      description: Upstream analysis provenance or null for qc.
+  - - *meta
+    - name: pca
+      type: file
+      description: Principal component coordinates or null for qc.
+  - - *meta
+    - name: clusters
+      type: file
+      description: Cluster memberships or null for qc.
+  - - *meta
+    - name: umap
+      type: file
+      description: UMAP coordinates or null when disabled or in qc mode.
+  - - *meta
+    - name: markers
+      type: file
+      description: Marker table or null when the tool did not produce contrasts.
+  - - *meta
+    - name: details
+      type: record
+      description: Additional analysis tables and diagnostic paths or null for qc.
+  - - *meta
+    - name: version
+      type: string
+      description: Version line from the installed kira-scg executable.
