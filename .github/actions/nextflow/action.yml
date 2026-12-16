@@ -1,0 +1,22 @@
+name: Install Nextflow tools
+description: Install a verified Nextflow distribution and nf-test for Linux runners.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '25'
+    - shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/tools"
+        cd "$RUNNER_TEMP/tools"
+        curl -fsSL --retry 3 https://github.com/nextflow-io/nextflow/releases/download/v26.10.8/nextflow-26.10.8-dist -o nextflow
+        echo '12c725c78cc4b2c30a7b9c8694af18f0bb3bb969cc54d4cf5c24b7130bc4462c  nextflow' | sha256sum -c -
+        chmod +x nextflow
+        curl -fsSL --retry 3 https://github.com/askimed/nf-test/releases/download/v0.9.5/nf-test-0.9.5.tar.gz -o nf-test.tgz
+        echo 'b7679eb90cdc9642bfa89e9634db02ce6e699de53ad35ef0e2f4847634fc1641  nf-test.tgz' | sha256sum -c -
+        tar xzf nf-test.tgz nf-test nf-test.jar
+        echo "$PWD" >> "$GITHUB_PATH"
+        ./nextflow -version
