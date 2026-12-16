@@ -50,6 +50,15 @@ cargo install kira-scg --version '=0.5.1' --locked --jobs 2 --root "$PWD/.tools"
 kira-scg --version
 ```
 
+For `kira/bt`, install the `kira-bio-tools` package with default features
+to obtain the `kira-bt` executable. Use the [container build](../containers/kira-bio-tools/Dockerfile)
+for the exact source checksum and native build environment.
+
+```sh
+cargo install kira-bio-tools --version '=0.12.0' --locked --jobs 2 --root "$PWD/.tools"
+kira-bt --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
 Keep the launcher and JAR together.
@@ -65,6 +74,7 @@ Keep the launcher and JAR together.
 make doctor
 make check
 make check MODULE=kira/scg
+make check MODULE=kira/bt
 ```
 
 ## Containers
@@ -80,6 +90,7 @@ pinned sources. Tasks need no network access.
 make container-build
 make container-test
 make container-build container-test MODULE=kira/scg
+make container-build container-test MODULE=kira/bt
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -94,9 +105,12 @@ nextflow run examples/qc -profile apptainer --example paired -output-dir results
 export KIRA_SCG_SIF="$PWD/kira-scg-0.5.1.sif"
 apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.1-local
 nextflow run examples/scg -profile apptainer --example both -output-dir results/scg-apptainer
+export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.0.sif"
+apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.0-local
+nextflow run examples/bt -profile apptainer --example both -output-dir results/bt-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible
 storage, mounts and a worker-visible image in your pipeline. The local
 Docker tag is confined to its daemon. Override resources with
-`process { withName: KIRA_QC { ... } }` or the corresponding `KIRA_SCG` selector.
+`process { withName: KIRA_QC { ... } }` or the corresponding `KIRA_SCG` or `KIRA_BT` selector.

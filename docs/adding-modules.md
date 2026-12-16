@@ -20,6 +20,7 @@
    cases and independent CLI comparisons. Test a copied module, collisions,
    failures and partial output loss on resume. Build the runtime separately.
 6. Add the tool, version, test commands and `check-all` entry in the Makefile.
+   Set `PACKAGE` separately if the crate and executable names differ.
    Update the example profiles, CI matrix, both dispatch menus and shell
    allowlists. Test `make check MODULE=kira/NAME` and
    `make container-build container-test MODULE=kira/NAME`.

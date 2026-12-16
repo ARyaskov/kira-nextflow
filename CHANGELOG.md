@@ -1,5 +1,14 @@
 # Changelog
 
+## kira/bt 0.1.0 (unreleased)
+
+- Add SOLID from single or paired FASTQ, explicit calling, indexed output,
+  provenance reports and finite alignment and coordinate jobs.
+- Wrap batch operations from kira-bio-tools 0.12.0 for variant processing,
+  annotation, indexing, sample analysis, BAM and Zarr.
+- Add synthetic examples, CLI comparisons, cache recovery tests, a dedicated
+  container and module selection in Make and CI.
+
 ## kira/scg 0.1.0 (unreleased)
 
 - Wrap kira-scg 0.5.1 for integrated analysis and standalone matrix QC.

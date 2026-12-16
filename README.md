@@ -8,9 +8,11 @@ workflow chooses where to run and publish tasks.
 | --- | --- | --- | --- | --- | --- |
 | [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.0 | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.0 | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.0 | [kira-bt 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
-for full single-cell analysis or quality control of count matrices. Both
+for full single-cell analysis or quality control of count matrices. Use
+`kira/bt` for SOLID, alignment and variant processing. All three modules
 preserve sample metadata. The examples use small synthetic inputs and
 require no registry credentials.
 
@@ -56,6 +58,22 @@ Both directories include a native `summary.json`. The [example](examples/scg/mai
 uses thresholds chosen for this fixture. See the [module reference](modules/kira/scg/README.md)
 for matrix formats, layer selection and named channels.
 
+### SOLID and variant processing
+
+```sh
+cargo install kira-bio-tools --version '=0.12.0' --locked --jobs 2 --root "$PWD/.tools"
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow run examples/bt --example both -output-dir results/bt
+nextflow run examples/bt/jobs.nf -output-dir results/bt-jobs
+nextflow run examples/bt/variants.nf -output-dir results/bt-variants
+```
+
+The [SOLID example](examples/bt/main.nf) runs paired reads with `call: true`
+and single reads with the default pileup mode. Inspect `Zeta.bt/Zeta.vcf.gz`,
+its TBI index and `Zeta.bt/report.json` in `results/bt`. The other examples
+[collect SOLID jobs](examples/bt/jobs.nf) and [filter and summarize calls](examples/bt/variants.nf).
+See the [command table](modules/kira/bt/README.md) for file order and options.
+
 ### Docker or OrbStack
 
 With Nextflow, Java and Docker running, build the local image. This path
@@ -66,6 +84,8 @@ make container-build
 nextflow run examples/qc -profile docker --example paired -output-dir results/docker
 make container-build MODULE=kira/scg
 nextflow run examples/scg -profile docker --example both -output-dir results/scg-docker
+make container-build MODULE=kira/bt
+nextflow run examples/bt -profile docker --example both -output-dir results/bt-docker
 ```
 
 See [installation](docs/installation.md) for macOS, Linux, Apptainer and
@@ -75,17 +95,19 @@ describes the tuple contract and task resources.
 ### Registry use after publication
 
 The requested namespace is `kira`. Confirm publication before using these
-commands. For local use, include `'./modules/kira/qc'` or
-`'./modules/kira/scg'` in a root-level script.
+commands. For local use, include `'./modules/kira/qc'`,
+`'./modules/kira/scg'` or `'./modules/kira/bt'` in a root-level script.
 
 ```sh
 nextflow module install kira/qc -version 0.1.0
 nextflow module install kira/scg -version 0.1.0
+nextflow module install kira/bt -version 0.1.0
 ```
 
 ```nextflow
 include { KIRA_QC } from 'kira/qc'
 include { KIRA_SCG } from 'kira/scg'
+include { KIRA_BT } from 'kira/bt'
 ```
 
 ## Development
@@ -97,13 +119,15 @@ make check
 make container-test
 make check MODULE=kira/scg
 make container-test MODULE=kira/scg
+make check MODULE=kira/bt
+make container-test MODULE=kira/bt
 ```
 
-Make defaults to `MODULE=kira/qc`. Use `make check-all` to check both modules.
+Make defaults to `MODULE=kira/qc`. Use `make check-all` to check all modules.
 `make check` runs lint, module validation, nf-test, direct CLI comparisons,
 cache recovery, example publication and a registry dry run. The Docker check
 uses the local image built above. Keep the work and cache directories for
-resume. FASTQ tests fix the report timestamp using `SOURCE_DATE_EPOCH`. Ordinary
+resume. FASTQ QC tests fix the report timestamp using `SOURCE_DATE_EPOCH`. Ordinary
 runs preserve the upstream clock. A pinned build does not guarantee
 byte-identical images or a fixed peak memory footprint.
 
@@ -114,3 +138,5 @@ and [release checklist](docs/publishing.md).
 Licensed under [Apache-2.0](LICENSE). The upstream executables
 [kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/LICENSE) and
 [kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE) use MIT.
+See the [upstream license discrepancy](docs/architecture.md#solid-and-variant-processing)
+before redistributing `kira-bio-tools`.

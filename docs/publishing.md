@@ -21,14 +21,20 @@ Ordinary CI and dry runs use no registry credential.
 ## Choose the module
 
 Use the same module in Make and both workflow dispatches. The checklist
-below uses `kira/qc` as the example. For `kira/scg`, set
-`export MODULE=kira/scg`, use the corresponding values below throughout
-steps 1 to 10 and run the single-cell smoke test for steps 11 and 12.
+below uses `kira/qc` as the example. For the other modules, set
+`export MODULE=kira/scg` or `export MODULE=kira/bt`, use the corresponding
+values throughout steps 1 to 10 and run the matching smoke test for steps
+11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
 | --- | --- | --- | --- |
 | kira/qc | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | `ghcr.io/aryaskov/kira-qc:0.5.0-1` | `publish kira/qc@0.1.0` |
 | kira/scg | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-scg:0.5.1-1` | `publish kira/scg@0.1.0` |
+| kira/bt | [kira-bio-tools 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | `ghcr.io/aryaskov/kira-bio-tools:0.12.0-1` | `publish kira/bt@0.1.0` |
+
+Before distributing `kira-bio-tools`, resolve the [upstream license
+discrepancy](architecture.md#solid-and-variant-processing). Check the
+executable with `kira-bt --version`.
 
 ## Release checklist for the selected module
 
@@ -139,6 +145,39 @@ NF
 path, = pathlib.Path("work").glob("*/*/Smoke.scg/summary.json")
 assert json.loads(path.read_text())["after"]["n_cells"] == 5
 assert path.with_name("filtered.h5ad").stat().st_size > 0'
+)
+```
+
+## SOLID smoke test after publication
+
+Run from the checkout root with `kira-bt 0.12.0` on PATH. Check for
+integrity warnings and confirm the expected synthetic call and index.
+
+```sh
+(
+  set -eu
+  project="$(mktemp -d)"
+  cp -R tests/fixtures/bt "$project/data"
+  cd "$project"
+  nextflow module install kira/bt -version 0.1.0
+  nextflow module list
+  cat > main.nf <<'NF'
+include { KIRA_BT } from 'kira/bt'
+workflow {
+    def base = file('data')
+    def reads = [base.resolve('ref.fa'), base.resolve('left reads.fq'), base.resolve('right.fq')]
+    KIRA_BT(tuple([id: 'Smoke'], 'solid', reads, [call: true, format: 'vcf.gz', index: 'tbi']))
+    KIRA_BT.out.report.view()
+}
+NF
+  nextflow run main.nf
+  python3 -c 'import gzip, json, pathlib
+path, = pathlib.Path("work").glob("*/*/Smoke.bt/report.json")
+assert json.loads(path.read_text())["settings"]["caller"]["enabled"]
+assert path.with_name("Smoke.vcf.gz.tbi").stat().st_size > 0
+with gzip.open(path.with_name("Smoke.vcf.gz"), "rt") as handle:
+    row, = [line.split() for line in handle if not line.startswith("#")]
+assert row[:5] == ["chrTest", "501", ".", "C", "G"]'
 )
 ```
 

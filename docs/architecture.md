@@ -2,7 +2,7 @@
 
 Each registry directory stands on its own. The typed process consumes
 one tuple so that scheduling cannot cross-wire a metadata channel with a
-file channel. Both processes preserve the input metadata and use the
+file channel. All processes preserve the input metadata and use the
 task CPU allocation. Named channels allow callers to select individual
 files despite a lint recommendation to combine typed outputs in a record.
 
@@ -87,3 +87,34 @@ task-specific paths. It validates the saved analysis arrays and exports
 both H5AD count matrices to MEX to check every sparse entry, gene and
 barcode against the fixture. These checks cover wrapper behavior on
 synthetic data. They do not measure biological accuracy or scalability.
+
+## SOLID and variant processing
+
+The [0.12.0 release](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0)
+and the [crate](https://static.crates.io/crates/kira-bio-tools/kira-bio-tools-0.12.0.crate)
+identify [6ba7961](https://github.com/ARyaskov/kira-bio-tools/tree/6ba79615d0365b31c5ec805fcf3ca3b6c306c813).
+The crate SHA-256 is `e6e7ad12cbb38feee0f19cbf50b2bb55d4cfcf678efd3daeb6a10cf5358af20f`.
+The [manifest](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.0/Cargo.toml)
+declares MIT while [LICENSE](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.0/LICENSE)
+contains Apache-2.0. The local image retains the license and bundled notices.
+Clarify this discrepancy with upstream before redistributing the binary.
+The Nextflow wrapper uses this repository's Apache-2.0 license.
+
+The [process](../modules/kira/bt/main.nf) selects a command from an allowlist,
+stages every file separately and keeps output paths under one sample directory.
+SOLID uses the upstream pileup default unless the caller is explicitly enabled.
+The module disables the debugging BAM dump and ambient pileup overrides.
+Workers copy mutable job state before execution. A local reference replaces
+the preparation path in the private copy for the windows command.
+For `convert` the 0.12.0 CLI writes VCF on stdout even when given an output
+path and type. The wrapper captures VCF, checks for a header and uses `view`
+to encode compressed VCF or BCF. Tests decode the BCF and compare records.
+
+The [integration suite](../tests/bt.py) checks coverage against the top-level
+command list from the installed CLI. It compares synthetic paired SOLID calls
+with direct execution and checks the known site, depth, genotype, report
+digests, sample and caller settings. It checks isolated job snapshots,
+selected per-mode output content and cache recovery after losing a TBI,
+a report, a regional CSI and a job manifest. The tests establish wrapper
+behavior on the fixtures. They do not validate population inference, variant
+accuracy or whole-genome performance.

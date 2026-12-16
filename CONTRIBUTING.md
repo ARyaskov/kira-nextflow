@@ -15,9 +15,10 @@ make format
 make check-all
 make container-build container-test MODULE=kira/qc
 make container-build container-test MODULE=kira/scg
+make container-build container-test MODULE=kira/bt
 ```
 
-For a single module, use `make check MODULE=kira/scg` or `make check MODULE=kira/qc`.
+For a single module, set `MODULE` explicitly, for example `make check MODULE=kira/bt`.
 Review formatter changes before committing. `make clean` removes only
 project log files. Keep task data for resume or manage it separately.
 See [adding modules](docs/adding-modules.md) and the
