@@ -1,0 +1,30 @@
+nextflow_process {
+    name "kira/qc"
+    script "modules/kira/qc/main.nf"
+    process "KIRA_QC"
+
+    test("Single input retains metadata and reports an absent pair summary") {
+        when {
+            process {
+                """
+                input[0] = tuple([id: 'Unit', batch: 42], 'single', [file("${projectDir}/tests/fixtures/first/tiny reads.fastq")])
+                """
+            }
+        }
+        then {
+            assert process.success
+            def meta = [id: 'Unit', batch: 42]
+            assert process.out.version == [[meta, 'kira-qc 0.5.0']]
+            assert process.out.paired_summary == [[meta, null]]
+            def names = [data: 'fastqc_data.txt', summary: 'summary.txt', report_html: 'fastqc_report.html',
+                         json: 'kira_qc.json', html: 'Unit_fastqc.html', zip: 'Unit_fastqc.zip']
+            names.each { channel, filename ->
+                def rows = process.out[channel]
+                assert rows.size() == 1
+                assert rows[0][0] == meta
+                assert rows[0][1].size() == 1
+                assert path(rows[0][1][0]).fileName.toString() == filename
+            }
+        }
+    }
+}

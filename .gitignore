@@ -5,3 +5,7 @@ work/
 results/
 __pycache__/
 .DS_Store
+.nf-test.log*
+.nf-test-*.nf
+modules/*/*/.module-info
+.tools/
