@@ -6,7 +6,7 @@ on:
         description: Registry module to build
         required: true
         type: choice
-        options: [kira/qc, kira/scg]
+        options: [kira/qc, kira/scg, kira/bt]
       publish:
         description: Push the tested images and release index to GHCR
         type: boolean
@@ -27,7 +27,7 @@ jobs:
     if: ${{ !inputs.publish || (github.ref == 'refs/heads/main' && github.repository == 'ARyaskov/kira-nextflow') }}
     runs-on: ubuntu-24.04
     outputs:
-      tool: ${{ steps.image.outputs.tool }}
+      package: ${{ steps.image.outputs.package }}
       local: ${{ steps.image.outputs.local }}
       image: ${{ steps.image.outputs.image }}
     steps:
@@ -36,9 +36,8 @@ jobs:
           persist-credentials: false
       - id: image
         run: |
-          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg ]]
-          read -r tool version <<< "$(make -s tool-version)"
-          echo "tool=$tool" >> "$GITHUB_OUTPUT"
+          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg || "$MODULE" == kira/bt ]]
+          echo "package=$(make -s package-name)" >> "$GITHUB_OUTPUT"
           echo "local=$(make -s image-name)" >> "$GITHUB_OUTPUT"
           echo "image=$(make -s release-image)" >> "$GITHUB_OUTPUT"
 
@@ -53,7 +52,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,13 +64,13 @@ jobs:
           driver-opts: image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: containers/${{ needs.select.outputs.tool }}
+          context: containers/${{ needs.select.outputs.package }}
           platforms: linux/${{ matrix.arch }}
           tags: ${{ needs.select.outputs.local }}
           load: true
           push: false
-          cache-from: type=gha,scope=${{ needs.select.outputs.tool }}-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ needs.select.outputs.tool }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=${{ needs.select.outputs.package }}-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ needs.select.outputs.package }}-${{ matrix.arch }}
       - run: make container-test
       - if: inputs.publish
         env:

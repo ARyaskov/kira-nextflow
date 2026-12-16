@@ -10,11 +10,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        module: [kira/qc, kira/scg]
+        module: [kira/qc, kira/scg, kira/bt]
     env:
       MODULE: ${{ matrix.module }}
     steps:
@@ -25,12 +25,12 @@ jobs:
       - name: Install the locked upstream release
         run: |
           rustup toolchain install 1.100.1 --profile minimal
-          read -r tool version <<< "$(make -s tool-version)"
+          read -r _tool version <<< "$(make -s tool-version)"
           features=()
           if [[ "$MODULE" == kira/qc ]]; then
             features+=(--no-default-features)
           fi
-          cargo +1.100.1 install "$tool" --version "=$version" --locked "${features[@]}"
+          cargo +1.100.1 install "$(make -s package-name)" --version "=$version" --locked "${features[@]}"
       - name: Check native formatting
         run: |
           make format
