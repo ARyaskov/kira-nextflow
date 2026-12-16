@@ -18,7 +18,19 @@ publication step receives the secret. Keep credentials out of command
 arguments, tracked config, shell traces, logs, caches and artifacts.
 Ordinary CI and dry runs use no registry credential.
 
-## Release kira/qc
+## Choose the module
+
+Use the same module in Make and both workflow dispatches. The checklist
+below uses `kira/qc` as the example. For `kira/scg`, set
+`export MODULE=kira/scg`, use the corresponding values below throughout
+steps 1 to 10 and run the single-cell smoke test for steps 11 and 12.
+
+| Module | Upstream release | Candidate image | Required confirmation |
+| --- | --- | --- | --- |
+| kira/qc | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | `ghcr.io/aryaskov/kira-qc:0.5.0-1` | `publish kira/qc@0.1.0` |
+| kira/scg | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-scg:0.5.1-1` | `publish kira/scg@0.1.0` |
+
+## Release checklist for the selected module
 
 1. **Verify namespace ownership.** Confirm registry approval of `kira`,
    the publisher's membership and availability of `kira/qc@0.1.0`.
@@ -26,7 +38,7 @@ Ordinary CI and dry runs use no registry credential.
    the crate SHA-256, VCS revision and `kira-qc --version` against the
    [audit](architecture.md). Review the code, lockfile and feature selection.
 3. **Build and verify.** Run `make container-build container-test`. Dispatch
-   **Prepare kira-qc container** with publication disabled. Require both
+   **Prepare KIRA container** with publication disabled. Require both
    architecture jobs to pass on the reviewed revision.
 4. **Publish the container only with authorization.** Confirm the candidate tag
    `ghcr.io/aryaskov/kira-qc:0.5.0-1` and both architecture tags are unused.
@@ -43,15 +55,16 @@ Ordinary CI and dry runs use no registry credential.
    (
      set -eu
      export DOCKER_CONFIG="$(mktemp -d)"
-     image=ghcr.io/aryaskov/kira-qc:0.5.0-1
+     image=$(make -s release-image)
+     tool=$(make -s tool-version | cut -d' ' -f1)
      docker buildx imagetools inspect "$image"
      docker pull "$image"
-     docker run --rm "$image" kira-qc --version
+     docker run --rm "$image" "$tool" --version
    )
    ```
 
 6. **Update metadata.** Confirm the version in `meta.yml`, the process
-   contract, changelog, README and both workflow image references.
+   contract, changelog, README, Makefile image selection and example profiles.
    Record the verified image digest in the module README for consumers.
    Review `nextflow module spec kira/qc -dry-run` against the curated
    tuples. Submit changes for review and use the approved main revision.
@@ -98,6 +111,36 @@ Ordinary CI and dry runs use no registry credential.
     report = json.loads(path.read_text())
     assert report["sample_name"] == "Smoke" and report["basic_statistics"]["total_bases"] == 4'
     ```
+
+## Single-cell smoke test after publication
+
+From the checkout root, copy the synthetic fixture and use the installed
+registry module in a clean project. Check for integrity warnings, then
+confirm the expected five retained cells and the filtered matrix.
+
+```sh
+(
+  set -eu
+  project="$(mktemp -d)"
+  cp -R "tests/fixtures/scg/tiny counts" "$project/counts"
+  cd "$project"
+  nextflow module install kira/scg -version 0.1.0
+  nextflow module list
+  cat > main.nf <<'NF'
+include { KIRA_SCG } from 'kira/scg'
+workflow {
+    matrix = file('counts', checkIfExists: true)
+    KIRA_SCG(tuple([id: 'Smoke'], 'qc', matrix, [min_genes: 1, min_cells: 1, max_mt: 0.5]))
+    KIRA_SCG.out.summary.view()
+}
+NF
+  nextflow run main.nf
+  python3 -c 'import json, pathlib
+path, = pathlib.Path("work").glob("*/*/Smoke.scg/summary.json")
+assert json.loads(path.read_text())["after"]["n_cells"] == 5
+assert path.with_name("filtered.h5ad").stat().st_size > 0'
+)
+```
 
 ## Independent versions
 

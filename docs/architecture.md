@@ -2,7 +2,13 @@
 
 Each registry directory stands on its own. The typed process consumes
 one tuple so that scheduling cannot cross-wire a metadata channel with a
-file channel. An explicit layout distinguishes a single read set from
+file channel. Both processes preserve the input metadata and use the
+task CPU allocation. Named channels allow callers to select individual
+files despite a lint recommendation to combine typed outputs in a record.
+
+## FASTQ quality control
+
+An explicit layout distinguishes a single read set from
 interleaved mates even when both arrive as one path. The wrapper stages
 files into numbered directories without renaming the basenames used in
 JSON. Bash expands one fixed pattern per input directory. No original
@@ -13,10 +19,9 @@ unique IDs and publish under separate sample directories. This keeps a
 pair named A separate from a single sample named A_R1. Output paths are
 declared individually. A wildcard accepting one surviving mate can
 incorrectly satisfy cache lookup after the second is removed. The test
-suite exercises that case. The eight named channels are intentional
-despite a Nextflow lint recommendation to combine typed outputs in a record.
+suite exercises that case.
 
-## Pinned implementation
+### Pinned implementation
 
 * [Release 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0)
   and [source 99b80d9](https://github.com/ARyaskov/kira-qc/tree/99b80d982359a5ccba30ca0b590eba5ebd2ef463)
@@ -44,7 +49,7 @@ despite a Nextflow lint recommendation to combine typed outputs in a record.
   is an estimate. CPU allocation controls worker count. Neither bounds
   all auxiliary work. Set executor limits separately.
 
-## Verification boundaries
+### Verification boundaries
 
 The integration suite generates gzip and BGZF data locally. With the
 timestamp fixed, the CLI and isolated process must agree on complete
@@ -55,3 +60,30 @@ PATH binary or local tag across revisions when resuming. Nextflow cannot
 detect every in-place change to software or cached file contents.
 Use immutable release digests for production and a fresh session after
 changing local builds.
+
+## Single-cell analysis and QC
+
+The [0.5.1 release](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1)
+and the VCS record in the [published crate](https://static.crates.io/crates/kira-scg/kira-scg-0.5.1.crate)
+identify [d62a46a](https://github.com/ARyaskov/kira-scg/tree/d62a46a72ad7dd58cd4123d465486089dda7a7b4).
+The crate SHA-256 is `e0e6754300270c8225bc9a08619a4698e33af9126bdcc2e8f3d20a36e3b876ec`.
+The image keeps the default features, bundled HDF5 and upstream lockfile.
+Cargo reports that two locked releases were yanked, `pin-project-lite 0.2.17`
+and `private-gemm-x86 0.1.20`. Review these pins before publishing an image.
+No public upstream image was verified.
+
+One task stages a single path, including a whole directory for a 10x MEX
+bundle. Both commands start from the selected count matrix. The standalone
+QC thresholds and the sequential filters in analysis are independent.
+Sample-specific directories retain the native structure. Each required
+file is a named output or a field of the `details` record. A captured
+environment value records whether the tool emitted a marker table. This
+lets Nextflow distinguish an absent contrast from a lost cached file.
+
+The [integration test](../tests/scg.py) runs the isolated module on
+compressed MEX and on an H5AD counts layer. It compares file inventories,
+TSV bytes and parsed JSON with direct commands, excluding timings and
+task-specific paths. It validates the saved analysis arrays and exports
+both H5AD count matrices to MEX to check every sparse entry, gene and
+barcode against the fixture. These checks cover wrapper behavior on
+synthetic data. They do not measure biological accuracy or scalability.

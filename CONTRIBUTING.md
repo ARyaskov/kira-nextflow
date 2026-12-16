@@ -12,10 +12,12 @@ build products or generated installation checksums.
 
 ```sh
 make format
-make check
-make container-build container-test
+make check-all
+make container-build container-test MODULE=kira/qc
+make container-build container-test MODULE=kira/scg
 ```
 
+For a single module, use `make check MODULE=kira/scg` or `make check MODULE=kira/qc`.
 Review formatter changes before committing. `make clean` removes only
 project log files. Keep task data for resume or manage it separately.
 See [adding modules](docs/adding-modules.md) and the

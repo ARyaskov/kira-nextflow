@@ -19,7 +19,9 @@
 5. Add a module README, synthetic fixtures, an executable consumer, nf-test
    cases and independent CLI comparisons. Test a copied module, collisions,
    failures and partial output loss on resume. Build the runtime separately.
-6. Add explicit module selection to CI and release allowlists. Test
-   `make validate MODULE=kira/NAME` and `make registry-dry-run MODULE=kira/NAME`.
+6. Add the tool, version, test commands and `check-all` entry in the Makefile.
+   Update the example profiles, CI matrix, both dispatch menus and shell
+   allowlists. Test `make check MODULE=kira/NAME` and
+   `make container-build container-test MODULE=kira/NAME`.
    Document versions, update the catalog and follow the
    [publication checklist](publishing.md) only after approval.

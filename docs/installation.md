@@ -32,12 +32,22 @@ nextflow -version
 
 ## Local executable and tests
 
-Use Rust 1.100.1, the upstream minimum. Install once per worker environment.
+Use Rust 1.100.1. Install the selected executable once per worker environment.
 A worker using a container needs only the image.
 
 ```sh
 cargo install kira-qc --version '=0.5.0' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
 kira-qc --version
+```
+
+For `kira/scg`, keep the default features for HDF5 and parallel execution.
+Building the bundled HDF5 library requires a C/C++ toolchain, CMake,
+Make and zlib development headers. See the [locked build](../containers/kira-scg/Dockerfile)
+and the [dependency audit](architecture.md#single-cell-analysis-and-qc).
+
+```sh
+cargo install kira-scg --version '=0.5.1' --locked --jobs 2 --root "$PWD/.tools"
+kira-scg --version
 ```
 
 Development tests require Python 3.10 or later (standard library only),
@@ -54,13 +64,14 @@ Keep the launcher and JAR together.
 )
 make doctor
 make check
+make check MODULE=kira/scg
 ```
 
 ## Containers
 
 Use Docker with BuildKit (including OrbStack on macOS). Share the checkout,
 temporary directory and work paths with the daemon. Build natively on each
-architecture. The runtime has Bash, core utilities, procps and kira-qc. It
+architecture. Each runtime has Bash, core utilities, procps and its tool. It
 defaults to UID 65534. The example Docker profile maps the invoking UID and
 GID for writable bind mounts. The build needs network access to fetch
 pinned sources. Tasks need no network access.
@@ -68,6 +79,7 @@ pinned sources. Tasks need no network access.
 ```sh
 make container-build
 make container-test
+make container-build container-test MODULE=kira/scg
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -79,9 +91,12 @@ the launch directory. Set an absolute path to override it.
 export KIRA_QC_SIF="$PWD/kira-qc-0.5.0.sif"
 apptainer build "$KIRA_QC_SIF" docker-daemon://kira-qc:0.5.0-local
 nextflow run examples/qc -profile apptainer --example paired -output-dir results/apptainer
+export KIRA_SCG_SIF="$PWD/kira-scg-0.5.1.sif"
+apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.1-local
+nextflow run examples/scg -profile apptainer --example both -output-dir results/scg-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible
 storage, mounts and a worker-visible image in your pipeline. The local
 Docker tag is confined to its daemon. Override resources with
-`process { withName: KIRA_QC { ... } }` as shown in the module reference.
+`process { withName: KIRA_QC { ... } }` or the corresponding `KIRA_SCG` selector.
