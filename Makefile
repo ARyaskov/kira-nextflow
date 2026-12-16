@@ -9,19 +9,26 @@ TOOL := kira-scg
 VERSION := 0.5.1
 INTEGRATION := tests/scg.py
 EXAMPLES := tests/scg.py --examples
+else ifeq ($(MODULE),kira/bt)
+TOOL := kira-bt
+PACKAGE := kira-bio-tools
+VERSION := 0.12.0
+INTEGRATION := tests/bt.py
+EXAMPLES := tests/bt.py --examples
 else
-$(error Unsupported MODULE, choose kira/qc or kira/scg)
+$(error Unsupported MODULE, choose kira/qc, kira/scg or kira/bt)
 endif
-IMAGE := $(TOOL):$(VERSION)-local
-RELEASE_IMAGE := ghcr.io/aryaskov/$(TOOL):$(VERSION)-1
+PACKAGE ?= $(TOOL)
+IMAGE := $(PACKAGE):$(VERSION)-local
+RELEASE_IMAGE := ghcr.io/aryaskov/$(PACKAGE):$(VERSION)-1
 export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples container-build container-test registry-dry-run check check-all clean image-name release-image tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-version
 
 help:
-	@printf '%s\n' 'Select MODULE=kira/qc (default) or MODULE=kira/scg' \
+	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg or kira/bt' \
 	  'doctor              Show installed tools' \
 	  'lint / format       Check or format Nextflow sources' \
 	  'validate            Validate MODULE (default kira/qc)' \
@@ -32,7 +39,7 @@ help:
 	  'container-build     Build the local image' \
 	  'container-test      Run the selected examples in Docker' \
 	  'registry-dry-run    Validate publication without uploading' \
-	  'check-all           Check both modules' \
+	  'check-all           Check all modules' \
 	  'clean               Remove generated logs only, retaining resume data'
 
 doctor:
@@ -66,7 +73,7 @@ test-examples:
 	python3 $(EXAMPLES)
 
 container-build:
-	docker build -t $(IMAGE) containers/$(TOOL)
+	docker build -t $(IMAGE) containers/$(PACKAGE)
 
 container-test:
 	@test "$$(docker run --rm $(IMAGE) $(TOOL) --version)" = '$(TOOL) $(VERSION)'
@@ -77,12 +84,16 @@ check: lint validate test test-integration test-examples registry-dry-run
 check-all:
 	$(MAKE) check MODULE=kira/qc
 	$(MAKE) check MODULE=kira/scg
+	$(MAKE) check MODULE=kira/bt
 
 image-name:
 	@echo '$(IMAGE)'
 
 release-image:
 	@echo '$(RELEASE_IMAGE)'
+
+package-name:
+	@echo '$(PACKAGE)'
 
 tool-version:
 	@echo '$(TOOL) $(VERSION)'
