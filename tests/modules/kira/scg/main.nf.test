@@ -1,0 +1,39 @@
+nextflow_process {
+    name "kira/scg"
+    script "modules/kira/scg/main.nf"
+    process "KIRA_SCG"
+
+    test("Analysis and QC preserve metadata and expose distinct typed results") {
+        when {
+            process {
+                """
+                def counts = file("${projectDir}/tests/fixtures/scg/tiny counts")
+                def small = [initial_min_genes: 0, initial_min_cells: 1, min_genes_exclusive: 0, max_mt_exclusive: 1, pca_components: 2, dims: '1:2', neighbors: 2, no_umap: true, no_markers: true]
+                input[0] = channel.of(tuple([id: 'Z', batch: 7], 'analyze', counts, small), tuple([id: 'A', batch: 8], 'qc', counts, [min_genes: 1, min_cells: 1, max_mt: 0.5]))
+                """
+            }
+        }
+        then {
+            assert process.success
+            def analysis = [id: 'Z', batch: 7]
+            def qc = [id: 'A', batch: 8]
+            def common = ['summary', 'cells', 'results', 'h5ad', 'version']
+            def full = ['pipeline_step', 'config', 'pca', 'clusters']
+            (common + full + ['markers', 'umap']).each { name ->
+                def rows = process.out[name]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [analysis, qc].toSet()
+                rows.each { meta, value ->
+                    if (name == 'version') {
+                        assert value == 'kira-scg 0.5.1'
+                    } else if (name in common || (meta == analysis && name in full)) {
+                        assert path(value).toString().contains("/${meta.id}.scg")
+                        assert java.nio.file.Files.exists(path(value))
+                    } else {
+                        assert value == null
+                    }
+                }
+            }
+        }
+    }
+}
