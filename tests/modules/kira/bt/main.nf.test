@@ -1,0 +1,43 @@
+nextflow_process {
+    name "kira/bt"
+    script "modules/kira/bt/main.nf"
+    process "KIRA_BT"
+
+    test("SOLID preserves sample IDs, calling mode and per-sample outputs") {
+        when {
+            process {
+                """
+                def base = file("${projectDir}/tests/fixtures/bt")
+                def reads = [base.resolve('ref.fa'), base.resolve('left reads.fq'), base.resolve('right.fq')]
+                input[0] = channel.of(tuple([id: 'Zeta', batch: 7], 'solid', reads, [call: true, format: 'vcf.gz', index: 'tbi']), tuple([id: 'Alpha', batch: 9], 'solid', reads.take(2), [:]))
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['primary', 'results', 'version', 'report', 'sidecar', 'csi', 'sample', 'manifest', 'store'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Zeta', batch: 7], [id: 'Alpha', batch: 9]].toSet()
+                rows.each { meta, value ->
+                    if (channel == 'version') {
+                        assert value == 'kira-bt 0.12.0'
+                    } else if (channel == 'store') {
+                        assert value == []
+                    } else if (channel in ['sample', 'manifest', 'csi'] || (channel == 'sidecar' && meta.id == 'Alpha')) {
+                        assert value == null
+                    } else {
+                        assert java.nio.file.Files.exists(path(value))
+                        assert path(value).toString().contains("/${meta.id}.bt")
+                        if (channel == 'report') {
+                            def report = new groovy.json.JsonSlurper().parse(path(value).toFile())
+                            assert report.settings.sample == meta.id
+                            assert report.settings.caller.enabled == (meta.id == 'Zeta')
+                            assert report.calling.variants == 1
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
