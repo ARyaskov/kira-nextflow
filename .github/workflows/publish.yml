@@ -1,0 +1,91 @@
+name: Publish Nextflow module
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: Registry name (kira/qc)
+        type: string
+        required: true
+      version:
+        description: Exact version in meta.yml
+        type: string
+        required: true
+      dry_run:
+        description: Validate only, without uploading
+        type: boolean
+        default: true
+      image_digest:
+        description: Approved public OCI index digest (sha256, required for a real release)
+        type: string
+      confirmation:
+        description: For release, type "publish kira/qc@VERSION" with the exact module version
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kira-qc-registry
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check request against the selected module
+        env:
+          MODULE: ${{ inputs.module }}
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DIGEST: ${{ inputs.image_digest }}
+          CONFIRM: ${{ inputs.confirmation }}
+        run: |
+          test "$MODULE" = kira/qc
+          grep -Fx "name: $MODULE" modules/kira/qc/meta.yml
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fx "version: $VERSION" modules/kira/qc/meta.yml
+          if [[ "$DRY_RUN" != true ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            test "$GITHUB_REPOSITORY" = ARyaskov/kira-nextflow
+            [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+            test "$CONFIRM" = "publish kira/qc@$VERSION"
+          fi
+
+  verify:
+    needs: preflight
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: verify
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    environment: nextflow-registry
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nextflow
+      - name: Require anonymous access to the public multi-platform release
+        env:
+          DIGEST: ${{ inputs.image_digest }}
+          IMAGE: ghcr.io/aryaskov/kira-qc:0.5.0-1
+        run: |
+          export DOCKER_CONFIG="$(mktemp -d)"
+          reference="${IMAGE%:*}@$DIGEST"
+          docker buildx imagetools inspect "$IMAGE" | grep -E "^Digest:[[:space:]]+$DIGEST$"
+          docker buildx imagetools inspect "$reference" --raw > "$RUNNER_TEMP/index.json"
+          for arch in amd64 arm64; do
+            jq -e --arg arch "$arch" 'any(.manifests[].platform; .os == "linux" and .architecture == $arch)' "$RUNNER_TEMP/index.json"
+          done
+          docker pull "$reference"
+          test "$(docker run --rm "$reference" kira-qc --version)" = 'kira-qc 0.5.0'
+      - run: make validate registry-dry-run
+      - name: Publish approved module
+        env:
+          NXF_REGISTRY_TOKEN: ${{ secrets.NXF_REGISTRY_TOKEN }}
+        run: |
+          test -n "$NXF_REGISTRY_TOKEN"
+          nextflow module publish kira/qc
