@@ -1,0 +1,87 @@
+# Installation
+
+Run commands from the repository root. Use Bash, Java 25 and
+[Nextflow 26.10.8](https://github.com/nextflow-io/nextflow/releases/tag/v26.10.8).
+The strict parser is the default. Remove any override selecting the legacy
+parser. No Seqera account or plugin is required for local work.
+
+On Apple Silicon with Homebrew OpenJDK 25, select its JDK for this shell.
+This also avoids an incompatible SDKMAN default such as Java 28.
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PWD/.tools/bin:$PATH"
+```
+
+On Ubuntu amd64 or arm64, select a compatible JDK and put its bin directory
+and `$PWD/.tools/bin` on PATH. The upstream distribution below also works on
+macOS. Skip the download if the pinned Nextflow is already on PATH.
+
+```sh
+mkdir -p .tools/bin
+(
+  set -eu
+  cd .tools/bin
+  curl -fsSL https://github.com/nextflow-io/nextflow/releases/download/v26.10.8/nextflow-26.10.8-dist -o nextflow
+  echo '12c725c78cc4b2c30a7b9c8694af18f0bb3bb969cc54d4cf5c24b7130bc4462c  nextflow' | shasum -a 256 -c -
+  chmod +x nextflow
+)
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow -version
+```
+
+## Local executable and tests
+
+Use Rust 1.100.1, the upstream minimum. Install once per worker environment.
+A worker using a container needs only the image.
+
+```sh
+cargo install kira-qc --version '=0.5.0' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
+kira-qc --version
+```
+
+Development tests require Python 3.10 or later (standard library only),
+Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
+Keep the launcher and JAR together.
+
+```sh
+(
+  set -eu
+  cd .tools/bin
+  curl -fsSL https://github.com/askimed/nf-test/releases/download/v0.9.5/nf-test-0.9.5.tar.gz -o nf-test.tgz
+  echo 'b7679eb90cdc9642bfa89e9634db02ce6e699de53ad35ef0e2f4847634fc1641  nf-test.tgz' | shasum -a 256 -c -
+  tar xzf nf-test.tgz nf-test nf-test.jar
+)
+make doctor
+make check
+```
+
+## Containers
+
+Use Docker with BuildKit (including OrbStack on macOS). Share the checkout,
+temporary directory and work paths with the daemon. Build natively on each
+architecture. The runtime has Bash, core utilities, procps and kira-qc. It
+defaults to UID 65534. The example Docker profile maps the invoking UID and
+GID for writable bind mounts. The build needs network access to fetch
+pinned sources. Tasks need no network access.
+
+```sh
+make container-build
+make container-test
+```
+
+For a Linux host with Apptainer and the local Docker image, build a SIF and
+make it visible to the compute nodes. Alternatively transfer a prebuilt
+SIF of the same architecture. The profile defaults to the file below in
+the launch directory. Set an absolute path to override it.
+
+```sh
+export KIRA_QC_SIF="$PWD/kira-qc-0.5.0.sif"
+apptainer build "$KIRA_QC_SIF" docker-daemon://kira-qc:0.5.0-local
+nextflow run examples/qc -profile apptainer --example paired -output-dir results/apptainer
+```
+
+For cluster and cloud deployments, configure the executor, accessible
+storage, mounts and a worker-visible image in your pipeline. The local
+Docker tag is confined to its daemon. Override resources with
+`process { withName: KIRA_QC { ... } }` as shown in the module reference.

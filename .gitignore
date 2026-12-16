@@ -9,3 +9,4 @@ __pycache__/
 .nf-test-*.nf
 modules/*/*/.module-info
 .tools/
+*.sif
