@@ -1,0 +1,5 @@
+##gff-version 3
+chrTest	test	gene	301	900	.	+	.	ID=gene:G1;Name=Gene1;biotype=protein_coding
+chrTest	test	transcript	301	900	.	+	.	ID=transcript:T1;Parent=gene:G1;biotype=protein_coding
+chrTest	test	exon	301	900	.	+	.	Parent=transcript:T1
+chrTest	test	CDS	301	900	.	+	0	Parent=transcript:T1

@@ -1,0 +1,70 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/bt
+version: 0.1.0
+kind: Process
+description: Run SOLID from FASTQ or process local variant and alignment files with kira-bt 0.12.0.
+license: Apache-2.0
+keywords: [solid, fastq, bam, vcf, bcf, tabix, annotation]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-bio-tools:
+      description: Fused alignment and variant processing command line tools.
+      homepage: https://github.com/ARyaskov/kira-bio-tools
+      documentation: https://github.com/ARyaskov/kira-bio-tools/tree/v0.12.0
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata including a unique safe string id.
+    - name: mode
+      type: string
+      description: A supported batch command such as solid, view, annotate or stats.
+    - name: inputs
+      type: file
+      description: Ordered paths for the selected mode. SOLID takes FASTA, R1, optional R2 and declared auxiliary files.
+    - name: options
+      type: map
+      description: Mode-specific options. Set call to true to invoke the SOLID caller.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original sample metadata.
+    - name: results
+      type: directory
+      pattern: '*.bt'
+      description: Complete sample-specific results.
+  - - *meta
+    - name: primary
+      type: file
+      description: Main data file, job directory, CNV directory or Zarr store.
+  - - *meta
+    - name: report
+      type: file
+      description: Local SOLID JSON report or null for other modes.
+  - - *meta
+    - name: sidecar
+      type: file
+      description: Requested SOLID index or regional bitmap, otherwise null.
+  - - *meta
+    - name: csi
+      type: file
+      description: Additional CSI for a BGZF regional index, otherwise null.
+  - - *meta
+    - name: sample
+      type: file
+      description: Sample identities for GEN and HAP export, otherwise null.
+  - - *meta
+    - name: manifest
+      type: file
+      description: SOLID batch manifest when producing a job directory, otherwise null.
+  - - *meta
+    - name: store
+      type: file
+      description: Required Zarr metadata or CNV tables, otherwise an empty list.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact executable version.

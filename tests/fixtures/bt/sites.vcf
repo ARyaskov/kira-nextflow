@@ -1,0 +1,11 @@
+##fileformat=VCFv4.2
+##contig=<ID=chrTest,length=2400>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Depth">
+##INFO=<ID=AF,Number=A,Type=Float,Description="Frequency">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=PL,Number=G,Type=Integer,Description="Likelihoods">
+##FORMAT=<ID=BAF,Number=1,Type=Float,Description="Allele fraction">
+##FORMAT=<ID=LRR,Number=1,Type=Float,Description="Log ratio">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	Alpha
+chrTest	501	rs501	C	G	40	PASS	DP=40;AF=0.4	GT:PL:BAF:LRR	0/1:55,0,55:0.45:0.1
+chrTest	700	rs700	C	G	10	PASS	DP=10;AF=0.4	GT:PL:BAF:LRR	0/1:55,0,55:0.45:0.1
