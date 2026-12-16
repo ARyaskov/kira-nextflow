@@ -1,9 +1,5 @@
 nextflow.enable.types = true
 
-def reportStem(id, layout) {
-    return layout == 'single' ? "${id}_fastqc" : "${id}_R[12]_fastqc"
-}
-
 process KIRA_QC {
     tag "${meta.id}"
     cpus 1
@@ -17,13 +13,43 @@ process KIRA_QC {
     stageAs reads, 'input?/*'
 
     output:
-    data = tuple(meta, files("${reportStem(meta.id, layout)}/fastqc_data.txt"))
-    summary = tuple(meta, files("${reportStem(meta.id, layout)}/summary.txt"))
-    report_html = tuple(meta, files("${reportStem(meta.id, layout)}/fastqc_report.html"))
-    json = tuple(meta, files("${reportStem(meta.id, layout)}/kira_qc.json"))
-    html = tuple(meta, files("${reportStem(meta.id, layout)}.html"))
-    zip = tuple(meta, files("${reportStem(meta.id, layout)}.zip"))
-    paired_summary = tuple(meta, file("${meta.id}_paired_summary.tsv", optional: true))
+    data = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc/fastqc_data.txt")]
+            : [file("${meta.id}_R1_fastqc/fastqc_data.txt"), file("${meta.id}_R2_fastqc/fastqc_data.txt")],
+    )
+    summary = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc/summary.txt")]
+            : [file("${meta.id}_R1_fastqc/summary.txt"), file("${meta.id}_R2_fastqc/summary.txt")],
+    )
+    report_html = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc/fastqc_report.html")]
+            : [file("${meta.id}_R1_fastqc/fastqc_report.html"), file("${meta.id}_R2_fastqc/fastqc_report.html")],
+    )
+    json = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc/kira_qc.json")]
+            : [file("${meta.id}_R1_fastqc/kira_qc.json"), file("${meta.id}_R2_fastqc/kira_qc.json")],
+    )
+    html = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc.html")]
+            : [file("${meta.id}_R1_fastqc.html"), file("${meta.id}_R2_fastqc.html")],
+    )
+    zip = tuple(
+        meta,
+        layout == 'single'
+            ? [file("${meta.id}_fastqc.zip")]
+            : [file("${meta.id}_R1_fastqc.zip"), file("${meta.id}_R2_fastqc.zip")],
+    )
+    paired_summary = tuple(meta, layout == 'single' ? null : file("${meta.id}_paired_summary.tsv"))
     version = tuple(meta, env('QC_VERSION'))
 
     script:

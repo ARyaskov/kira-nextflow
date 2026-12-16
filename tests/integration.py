@@ -118,6 +118,8 @@ executor.queueSize = 2
     workflow("resume", set(CASES))
     (tasks["Zulu"] / "Zulu_fastqc.zip").unlink()
     workflow("recovery", set(CASES) - {"Zulu"})
+    (tasks["Alpha"] / "Alpha_R2_fastqc/kira_qc.json").unlink()
+    workflow("mate-recovery", set(CASES) - {"Alpha"})
     for scenario, message in {
         "missing": "absent.fq",
         "unsafe": "safe sample identifier",
