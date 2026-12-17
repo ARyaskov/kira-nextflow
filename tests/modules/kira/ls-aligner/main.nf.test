@@ -1,0 +1,44 @@
+nextflow_process {
+    name "kira/ls-aligner"
+    script "modules/kira/ls-aligner/main.nf"
+    process "KIRA_LS_ALIGNER"
+
+    test("Preserve paired and single metadata and bind BAI to sorted BAM") {
+        when {
+            process {
+                """
+                def base = file("${projectDir}/tests/fixtures/bt")
+                def reads = [base.resolve('ref.fa'), base.resolve('left reads.fq'), base.resolve('right.fq')]
+                input[0] = channel.of(
+                    tuple([id: 'Pair', batch: 7], 'mem', reads, [emit: 'sorted-bam', bai: true]),
+                    tuple([id: 'Single', batch: 8], 'mem', reads.take(2), [:])
+                )
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['results', 'primary', 'bai', 'attribution', 'calibration', 'version'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Pair', batch: 7], [id: 'Single', batch: 8]].toSet()
+                rows.each { meta, value ->
+                    if (channel == 'version') {
+                        assert value == 'kira-ls-aligner 0.10.0'
+                    } else if (channel in ['attribution', 'calibration'] || (channel == 'bai' && meta.id == 'Single')) {
+                        assert value == null
+                    } else {
+                        assert java.nio.file.Files.exists(path(value))
+                        assert path(value).toString().contains("/${meta.id}.ls")
+                        if (channel == 'primary') {
+                            assert path(value).fileName.toString() == (meta.id == 'Pair' ? 'Pair.bam' : 'Single.sam')
+                        }
+                        if (channel == 'bai') {
+                            assert path(value).fileName.toString() == 'Pair.bam.bai'
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
