@@ -1,0 +1,59 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/ls-aligner
+version: 0.1.0
+kind: Process
+description: Build reference indexes, align reads and evaluate SAM placements with kira-ls-aligner 0.10.0.
+license: Apache-2.0
+keywords: [alignment, indexing, fastq, fasta, sam, bam, cram, paf, mapq]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-ls-aligner:
+      description: Short and long read aligner with placement evaluation.
+      homepage: https://github.com/ARyaskov/kira-ls-aligner
+      documentation: https://github.com/ARyaskov/kira-ls-aligner/tree/v0.10.0
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Reference or sample metadata with a unique safe string id.
+    - name: mode
+      type: string
+      description: One of index, mem, eval or knobs.
+    - name: inputs
+      type: file
+      description: Ordered paths for the command. Use FASTA and reads for mem, SAM and optional truth TSV for eval, or an empty list for knobs.
+    - name: options
+      type: map
+      description: Command-specific switches, settings and roles of extra input paths.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.ls'
+      description: All published files for this task.
+  - - *meta
+    - name: primary
+      type: file
+      description: Reference index, alignment, evaluation report or tuning table.
+  - - *meta
+    - name: bai
+      type: file
+      description: Requested coordinate-sorted BAM index, otherwise null.
+  - - *meta
+    - name: attribution
+      type: file
+      description: Requested per-read evaluation TSV, otherwise null.
+  - - *meta
+    - name: calibration
+      type: file
+      description: Requested MAPQ calibration TSV, otherwise null.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira_ls_aligner.
