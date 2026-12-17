@@ -59,9 +59,20 @@ cargo install kira-bio-tools --version '=0.12.0' --locked --jobs 2 --root "$PWD/
 kira-bt --version
 ```
 
+For `kira/ls-aligner` the default CPU build is sufficient. The package
+name uses hyphens and the executable uses underscores. Install both
+`kira-ls-aligner` and `kira-bio-tools` for the SOLID index example.
+
+```sh
+cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD/.tools"
+kira_ls_aligner --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
-Keep the launcher and JAR together.
+Keep the launcher and JAR together. When `htsfile` is already on PATH,
+the aligner tests additionally decode BAM and CRAM with HTSlib using
+a local reference cache. The tests report when this check is skipped.
 
 ```sh
 (
@@ -75,6 +86,8 @@ make doctor
 make check
 make check MODULE=kira/scg
 make check MODULE=kira/bt
+make check MODULE=kira/ls-aligner
+make test-ls-solid
 ```
 
 ## Containers
@@ -91,6 +104,7 @@ make container-build
 make container-test
 make container-build container-test MODULE=kira/scg
 make container-build container-test MODULE=kira/bt
+make container-build container-test MODULE=kira/ls-aligner
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -108,9 +122,13 @@ nextflow run examples/scg -profile apptainer --example both -output-dir results/
 export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.0.sif"
 apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.0-local
 nextflow run examples/bt -profile apptainer --example both -output-dir results/bt-apptainer
+export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.0.sif"
+apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner:0.10.0-local
+nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-aligner-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible
 storage, mounts and a worker-visible image in your pipeline. The local
 Docker tag is confined to its daemon. Override resources with
-`process { withName: KIRA_QC { ... } }` or the corresponding `KIRA_SCG` or `KIRA_BT` selector.
+`process { withName: KIRA_QC { ... } }` or the corresponding
+`KIRA_SCG`, `KIRA_BT` or `KIRA_LS_ALIGNER` selector.

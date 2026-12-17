@@ -16,6 +16,7 @@ make check-all
 make container-build container-test MODULE=kira/qc
 make container-build container-test MODULE=kira/scg
 make container-build container-test MODULE=kira/bt
+make container-build container-test MODULE=kira/ls-aligner
 ```
 
 For a single module, set `MODULE` explicitly, for example `make check MODULE=kira/bt`.

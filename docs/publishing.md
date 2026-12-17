@@ -22,15 +22,20 @@ Ordinary CI and dry runs use no registry credential.
 
 Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
-`export MODULE=kira/scg` or `export MODULE=kira/bt`, use the corresponding
-values throughout steps 1 to 10 and run the matching smoke test for steps
-11 and 12.
+`export MODULE=kira/scg`, `export MODULE=kira/bt` or
+`export MODULE=kira/ls-aligner`. Use the corresponding values throughout
+steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
 | --- | --- | --- | --- |
 | kira/qc | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | `ghcr.io/aryaskov/kira-qc:0.5.0-1` | `publish kira/qc@0.1.0` |
 | kira/scg | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-scg:0.5.1-1` | `publish kira/scg@0.1.0` |
 | kira/bt | [kira-bio-tools 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | `ghcr.io/aryaskov/kira-bio-tools:0.12.0-1` | `publish kira/bt@0.1.0` |
+| kira/ls-aligner | [kira-ls-aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.0-1` | `publish kira/ls-aligner@0.1.0` |
+
+For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
+string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
+separately.
 
 Before distributing `kira-bio-tools`, resolve the [upstream license
 discrepancy](architecture.md#solid-and-variant-processing). Check the
@@ -62,7 +67,7 @@ executable with `kira-bt --version`.
      set -eu
      export DOCKER_CONFIG="$(mktemp -d)"
      image=$(make -s release-image)
-     tool=$(make -s tool-version | cut -d' ' -f1)
+     tool=$(make -s tool-name)
      docker buildx imagetools inspect "$image"
      docker pull "$image"
      docker run --rm "$image" "$tool" --version
@@ -178,6 +183,37 @@ assert path.with_name("Smoke.vcf.gz.tbi").stat().st_size > 0
 with gzip.open(path.with_name("Smoke.vcf.gz"), "rt") as handle:
     row, = [line.split() for line in handle if not line.startswith("#")]
 assert row[:5] == ["chrTest", "501", ".", "C", "G"]'
+)
+```
+
+## Aligner smoke test after publication
+
+With `kira_ls_aligner` on PATH, run from the checkout root and verify
+the known first mate placement. Review any integrity warnings.
+
+```sh
+(
+  set -eu
+  project="$(mktemp -d)"
+  cp -R tests/fixtures/bt "$project/data"
+  cd "$project"
+  nextflow module install kira/ls-aligner -version 0.1.0
+  nextflow module list
+  cat > main.nf <<'NF'
+include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
+workflow {
+    def base = file('data')
+    def reads = [base.resolve('ref.fa'), base.resolve('left reads.fq'), base.resolve('right.fq')]
+    KIRA_LS_ALIGNER(tuple([id: 'Smoke'], 'mem', reads, [layout: 'paired']))
+    KIRA_LS_ALIGNER.out.primary.view()
+}
+NF
+  nextflow run main.nf
+  python3 -c 'import pathlib
+path, = pathlib.Path("work").glob("*/*/Smoke.ls/Smoke.sam")
+rows = [line.split() for line in path.read_text().splitlines() if not line.startswith("@")]
+assert len(rows) == 24
+assert any(row[:4] == ["read0", "99", "chrTest", "391"] for row in rows)'
 )
 ```
 

@@ -9,10 +9,12 @@ workflow chooses where to run and publish tasks.
 | [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.0 | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.0 | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.0 | [kira-bt 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.0 | [kira_ls_aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
-`kira/bt` for SOLID, alignment and variant processing. All three modules
+`kira/ls-aligner` for reference indexing, read alignment and evaluation,
+and `kira/bt` for SOLID and variant processing. All modules
 preserve sample metadata. The examples use small synthetic inputs and
 require no registry credentials.
 
@@ -58,6 +60,21 @@ Both directories include a native `summary.json`. The [example](examples/scg/mai
 uses thresholds chosen for this fixture. See the [module reference](modules/kira/scg/README.md)
 for matrix formats, layer selection and named channels.
 
+### Read alignment and evaluation
+
+```sh
+cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD/.tools"
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow run examples/ls-aligner -output-dir results/ls-aligner
+```
+
+The [example](examples/ls-aligner/main.nf) builds one index, maps single
+and paired reads, produces sorted BAM with BAI and evaluates paired SAM
+against an independent truth table. Check
+`results/ls-aligner/evaluations/Paired.ls/Paired.eval.txt`.
+See [kira/ls-aligner](modules/kira/ls-aligner/README.md) for additional
+formats, presets and optional files.
+
 ### SOLID and variant processing
 
 ```sh
@@ -74,6 +91,12 @@ its TBI index and `Zeta.bt/report.json` in `results/bt`. The other examples
 [collect SOLID jobs](examples/bt/jobs.nf) and [filter and summarize calls](examples/bt/variants.nf).
 See the [command table](modules/kira/bt/README.md) for file order and options.
 
+With both tools installed, run
+`nextflow run examples/ls-aligner/solid.nf -output-dir results/ls-solid`.
+This [cross-module example](examples/ls-aligner/solid.nf) feeds a prebuilt
+short-read index into SOLID. `make test-ls-solid` checks its SHA-256 in
+the SOLID report and the expected call at chrTest:501.
+
 ### Docker or OrbStack
 
 With Nextflow, Java and Docker running, build the local image. This path
@@ -86,6 +109,8 @@ make container-build MODULE=kira/scg
 nextflow run examples/scg -profile docker --example both -output-dir results/scg-docker
 make container-build MODULE=kira/bt
 nextflow run examples/bt -profile docker --example both -output-dir results/bt-docker
+make container-build MODULE=kira/ls-aligner
+nextflow run examples/ls-aligner -profile docker -output-dir results/ls-aligner-docker
 ```
 
 See [installation](docs/installation.md) for macOS, Linux, Apptainer and
@@ -96,18 +121,21 @@ describes the tuple contract and task resources.
 
 The requested namespace is `kira`. Confirm publication before using these
 commands. For local use, include `'./modules/kira/qc'`,
-`'./modules/kira/scg'` or `'./modules/kira/bt'` in a root-level script.
+`'./modules/kira/scg'`, `'./modules/kira/bt'` or `'./modules/kira/ls-aligner'`
+in a root-level script.
 
 ```sh
 nextflow module install kira/qc -version 0.1.0
 nextflow module install kira/scg -version 0.1.0
 nextflow module install kira/bt -version 0.1.0
+nextflow module install kira/ls-aligner -version 0.1.0
 ```
 
 ```nextflow
 include { KIRA_QC } from 'kira/qc'
 include { KIRA_SCG } from 'kira/scg'
 include { KIRA_BT } from 'kira/bt'
+include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
 ```
 
 ## Development
@@ -121,6 +149,8 @@ make check MODULE=kira/scg
 make container-test MODULE=kira/scg
 make check MODULE=kira/bt
 make container-test MODULE=kira/bt
+make check MODULE=kira/ls-aligner
+make container-test MODULE=kira/ls-aligner
 ```
 
 Make defaults to `MODULE=kira/qc`. Use `make check-all` to check all modules.
@@ -136,7 +166,8 @@ Read the [architecture and audit](docs/architecture.md),
 and [release checklist](docs/publishing.md).
 
 Licensed under [Apache-2.0](LICENSE). The upstream executables
-[kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/LICENSE) and
-[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE) use MIT.
+[kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/LICENSE),
+[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE) and
+[kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.0/LICENSE) use MIT.
 See the [upstream license discrepancy](docs/architecture.md#solid-and-variant-processing)
 before redistributing `kira-bio-tools`.

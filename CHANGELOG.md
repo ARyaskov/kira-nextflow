@@ -1,5 +1,13 @@
 # Changelog
 
+## kira/ls-aligner 0.1.0 (unreleased)
+
+- Wrap kira-ls-aligner 0.10.0 for reference indexing, read alignment,
+  SAM evaluation, MAPQ profiles and the tuning table.
+- Support single, paired and interleaved reads with SAM, PAF, BAM and
+  CRAM output, optional coordinate sorting, duplicate marking and BAI.
+- Add a CPU image, alignment tests and an example passing an index to SOLID.
+
 ## kira/bt 0.1.0 (unreleased)
 
 - Add SOLID from single or paired FASTQ, explicit calling, indexed output,

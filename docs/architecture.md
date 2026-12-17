@@ -118,3 +118,35 @@ selected per-mode output content and cache recovery after losing a TBI,
 a report, a regional CSI and a job manifest. The tests establish wrapper
 behavior on the fixtures. They do not validate population inference, variant
 accuracy or whole-genome performance.
+
+## Read alignment and evaluation
+
+The [0.10.0 release](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0)
+and [crate](https://static.crates.io/crates/kira-ls-aligner/kira-ls-aligner-0.10.0.crate)
+identify [ef5ed8a](https://github.com/ARyaskov/kira-ls-aligner/tree/ef5ed8ac08aa2be882aa0b16ba5d60dcc7ab616f).
+The crate SHA-256 is `c42a7f47573392e1f6d1f35b3aafafe74c46d3051e9ede046552b1c98ff2c5ed`.
+The [image](../containers/kira-ls-aligner/Dockerfile) uses the locked CPU
+build. The process requires the exact version reported by `kira_ls_aligner`.
+
+Indexing is a separate task so one reference can feed multiple samples
+or SOLID. A single alignment tuple binds the FASTA, reads, optional
+index and auxiliary files to their sample. The CLI checks a supplied
+index against the staged reference. The process stages ALT data and
+CRAM reference sidecars locally and declares requested BAI and evaluation
+outputs individually to detect partial cache loss. Task configuration
+controls CPU allocation and the default sort budget.
+
+The [integration test](../tests/ls_aligner.py) uses the synthetic SOLID
+reads and a [truth table](../tests/fixtures/ls-aligner/truth.tsv) based on
+their construction coordinates. Mate starts are 390 and 570 plus five
+bases per pair, measured from zero. The SAM checks add one, verify both
+mate fields and signed template lengths, and compare records with a direct
+run. When HTSlib is available, a detached copy of each binary output is
+decoded using a local sequence digest cache. The test mutates one reference
+base without changing contig name or length to exercise index rejection.
+
+The separate `make test-ls-solid` check compares the SHA-256 of a short-read
+index with the SOLID report and checks the expected synthetic variant.
+These tests cover file exchange and known fixture placements. They do
+not establish real-data accuracy, splice junction recall, generalization
+of a fitted MAPQ profile or genome-scale memory needs.
