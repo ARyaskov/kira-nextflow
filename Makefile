@@ -22,8 +22,13 @@ VERSION_NAME := kira-ls-aligner
 VERSION := 0.10.0
 INTEGRATION := tests/ls_aligner.py
 EXAMPLES := tests/ls_aligner.py --examples
+else ifeq ($(MODULE),kira/bam)
+TOOL := kira-bam
+VERSION := 0.6.1
+INTEGRATION := tests/bam.py
+EXAMPLES := tests/bam.py --examples
 else
-$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt or kira/ls-aligner)
+$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner or kira/bam)
 endif
 PACKAGE ?= $(TOOL)
 VERSION_NAME ?= $(TOOL)
@@ -33,10 +38,10 @@ export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
-	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt or kira/ls-aligner' \
+	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner or kira/bam' \
 	  'doctor              Show installed tools' \
 	  'lint / format       Check or format Nextflow sources' \
 	  'validate            Validate MODULE (default kira/qc)' \
@@ -44,6 +49,7 @@ help:
 	  'test-integration    Compare with the CLI and check resume and failures' \
 	  'test-examples       Check local publication examples' \
 	  'test-ls-solid       Pass the aligner index to SOLID (requires both tools)' \
+	  'test-ls-bam         Process aligner output with kira-bam (requires both tools)' \
 	  'check               Run local checks including the registry dry run' \
 	  'container-build     Build the local image' \
 	  'container-test      Run the selected examples in Docker' \
@@ -84,6 +90,9 @@ test-examples:
 test-ls-solid:
 	python3 tests/ls_aligner.py --solid
 
+test-ls-bam:
+	python3 tests/bam.py --aligner
+
 container-build:
 	docker build -t $(IMAGE) containers/$(PACKAGE)
 
@@ -98,7 +107,9 @@ check-all:
 	$(MAKE) check MODULE=kira/scg
 	$(MAKE) check MODULE=kira/bt
 	$(MAKE) check MODULE=kira/ls-aligner
+	$(MAKE) check MODULE=kira/bam
 	$(MAKE) test-ls-solid
+	$(MAKE) test-ls-bam
 
 image-name:
 	@echo '$(IMAGE)'
