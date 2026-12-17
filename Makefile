@@ -15,26 +15,35 @@ PACKAGE := kira-bio-tools
 VERSION := 0.12.0
 INTEGRATION := tests/bt.py
 EXAMPLES := tests/bt.py --examples
+else ifeq ($(MODULE),kira/ls-aligner)
+TOOL := kira_ls_aligner
+PACKAGE := kira-ls-aligner
+VERSION_NAME := kira-ls-aligner
+VERSION := 0.10.0
+INTEGRATION := tests/ls_aligner.py
+EXAMPLES := tests/ls_aligner.py --examples
 else
-$(error Unsupported MODULE, choose kira/qc, kira/scg or kira/bt)
+$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt or kira/ls-aligner)
 endif
 PACKAGE ?= $(TOOL)
+VERSION_NAME ?= $(TOOL)
 IMAGE := $(PACKAGE):$(VERSION)-local
 RELEASE_IMAGE := ghcr.io/aryaskov/$(PACKAGE):$(VERSION)-1
 export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
-	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg or kira/bt' \
+	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt or kira/ls-aligner' \
 	  'doctor              Show installed tools' \
 	  'lint / format       Check or format Nextflow sources' \
 	  'validate            Validate MODULE (default kira/qc)' \
 	  'test                Run nf-test against the real executable' \
 	  'test-integration    Compare with the CLI and check resume and failures' \
 	  'test-examples       Check local publication examples' \
+	  'test-ls-solid       Pass the aligner index to SOLID (requires both tools)' \
 	  'check               Run local checks including the registry dry run' \
 	  'container-build     Build the local image' \
 	  'container-test      Run the selected examples in Docker' \
@@ -63,7 +72,7 @@ registry-dry-run:
 	nextflow module publish "$(MODULE)" -dry-run
 
 test:
-	@test "$$($(TOOL) --version)" = '$(TOOL) $(VERSION)'
+	@test "$$($(TOOL) --version)" = '$(VERSION_NAME) $(VERSION)'
 	NXF_OFFLINE=true nf-test test tests/modules/$(MODULE)
 
 test-integration:
@@ -72,11 +81,14 @@ test-integration:
 test-examples:
 	python3 $(EXAMPLES)
 
+test-ls-solid:
+	python3 tests/ls_aligner.py --solid
+
 container-build:
 	docker build -t $(IMAGE) containers/$(PACKAGE)
 
 container-test:
-	@test "$$(docker run --rm $(IMAGE) $(TOOL) --version)" = '$(TOOL) $(VERSION)'
+	@test "$$(docker run --rm $(IMAGE) $(TOOL) --version)" = '$(VERSION_NAME) $(VERSION)'
 	python3 $(EXAMPLES) --docker
 
 check: lint validate test test-integration test-examples registry-dry-run
@@ -85,6 +97,8 @@ check-all:
 	$(MAKE) check MODULE=kira/qc
 	$(MAKE) check MODULE=kira/scg
 	$(MAKE) check MODULE=kira/bt
+	$(MAKE) check MODULE=kira/ls-aligner
+	$(MAKE) test-ls-solid
 
 image-name:
 	@echo '$(IMAGE)'
@@ -95,8 +109,11 @@ release-image:
 package-name:
 	@echo '$(PACKAGE)'
 
+tool-name:
+	@echo '$(TOOL)'
+
 tool-version:
-	@echo '$(TOOL) $(VERSION)'
+	@echo '$(VERSION_NAME) $(VERSION)'
 
 clean:
 	@rm -f .nextflow.log .nf-test.log .nextflow.log.[0-9]
