@@ -1,0 +1,63 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/bam
+version: 0.1.0
+kind: Process
+description: Process alignments, index sequences and report coverage with kira-bam 0.6.1.
+license: Apache-2.0
+keywords: [alignment, bam, cram, sam, fastq, fasta, indexing, coverage, duplicates]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-bam:
+      description: Alignment and sequence processing toolkit.
+      homepage: https://github.com/ARyaskov/kira-bam
+      documentation: https://github.com/ARyaskov/kira-bam/tree/v0.6.1
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata with a unique safe string id.
+    - name: mode
+      type: string
+      description: The kira-bam subcommand to execute.
+    - name: inputs
+      type: file
+      description: Ordered input paths followed by any index, reference, FAI or BED files.
+    - name: options
+      type: map
+      description: Subcommand settings and the ordered roles of extra files.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.bam-results'
+      description: All published files for this task.
+  - - *meta
+    - name: primary
+      type: file
+      description: Main output path, a directory for split and fastq.
+  - - *meta
+    - name: metrics
+      type: file
+      description: Duplicate marking report for markdup, otherwise null.
+  - - *meta
+    - name: sequence_index
+      type: file
+      description: FAI for faidx or FQI for fqidx, otherwise null.
+  - - *meta
+    - name: reads
+      type: file
+      description: List of R1, R2, singleton and orphan paths for fastq, otherwise empty.
+  - - *meta
+    - name: parts
+      type: file
+      description: List of BAM files for split, otherwise empty.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira-bam.
