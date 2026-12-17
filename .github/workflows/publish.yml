@@ -5,7 +5,7 @@ on:
       module:
         description: Registry module
         type: choice
-        options: [kira/qc, kira/scg, kira/bt, kira/ls-aligner]
+        options: [kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam]
         required: true
       version:
         description: Exact version in meta.yml
@@ -44,7 +44,7 @@ jobs:
           DIGEST: ${{ inputs.image_digest }}
           CONFIRM: ${{ inputs.confirmation }}
         run: |
-          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg || "$MODULE" == kira/bt || "$MODULE" == kira/ls-aligner ]]
+          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg || "$MODULE" == kira/bt || "$MODULE" == kira/ls-aligner || "$MODULE" == kira/bam ]]
           grep -Fx "name: $MODULE" "modules/$MODULE/meta.yml"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -Fx "version: $VERSION" "modules/$MODULE/meta.yml"
