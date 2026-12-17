@@ -1,0 +1,46 @@
+nextflow_process {
+    name "kira/bam"
+    script "modules/kira/bam/main.nf"
+    process "KIRA_BAM"
+
+    test("Preserve metadata and distinguish counts from extracted read files") {
+        when {
+            process {
+                """
+                def sam = file("${projectDir}/tests/fixtures/bam/pairs.sam")
+                input[0] = channel.of(
+                    tuple([id: 'Count', batch: 7], 'view', [sam], [format: 'count']),
+                    tuple([id: 'Reads', batch: 8], 'fastq', [sam], [:])
+                )
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['results', 'primary', 'metrics', 'sequence_index', 'reads', 'parts', 'version'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Count', batch: 7], [id: 'Reads', batch: 8]].toSet()
+                rows.each { meta, value ->
+                    if (channel == 'version') {
+                        assert value == 'kira-bam 0.6.1'
+                    } else if (channel in ['metrics', 'sequence_index']) {
+                        assert value == null
+                    } else if (channel in ['reads', 'parts']) {
+                        if (channel == 'reads' && meta.id == 'Reads') {
+                            assert value.collect { path(it).fileName.toString() } ==
+                                ['Reads.R1.fq', 'Reads.R2.fq', 'Reads.singletons.fq', 'Reads.orphans.fq']
+                            assert value.every { java.nio.file.Files.exists(path(it)) }
+                        } else {
+                            assert value == []
+                        }
+                    } else if (channel == 'primary' && meta.id == 'Count') {
+                        assert path(value).text == "6\n"
+                    } else {
+                        assert java.nio.file.Files.isDirectory(path(value))
+                    }
+                }
+            }
+        }
+    }
+}
