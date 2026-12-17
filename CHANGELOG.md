@@ -1,5 +1,13 @@
 # Changelog
 
+## kira/bam 0.1.0 (unreleased)
+
+- Wrap all 31 kira-bam 0.6.1 subcommands with typed inputs, explicit
+  auxiliary files and named outputs.
+- Add examples for paired duplicate marking and processing aligner output.
+- Add synthetic alignment tests, cache recovery checks, a dedicated image
+  and module selection in Make and CI.
+
 ## kira/ls-aligner 0.1.0 (unreleased)
 
 - Wrap kira-ls-aligner 0.10.0 for reference indexing, read alignment,

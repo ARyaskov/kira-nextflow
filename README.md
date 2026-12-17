@@ -10,11 +10,13 @@ workflow chooses where to run and publish tasks.
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.0 | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.0 | [kira-bt 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.0 | [kira_ls_aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.1.0 | [kira-bam 0.6.1](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
 `kira/ls-aligner` for reference indexing, read alignment and evaluation,
-and `kira/bt` for SOLID and variant processing. All modules
+`kira/bam` for alignment processing, indexing and coverage, and `kira/bt`
+for SOLID and variant processing. All modules
 preserve sample metadata. The examples use small synthetic inputs and
 require no registry credentials.
 
@@ -75,6 +77,23 @@ against an independent truth table. Check
 See [kira/ls-aligner](modules/kira/ls-aligner/README.md) for additional
 formats, presets and optional files.
 
+### BAM processing and coverage
+
+```sh
+cargo install kira-bam --version '=0.6.1' --locked --jobs 2 --root "$PWD/.tools"
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow run examples/bam -output-dir results/bam
+```
+
+The [example](examples/bam/main.nf) adds mate tags, sorts alignments,
+marks duplicates and produces a BAI, flag statistics and coverage.
+Check `results/bam/Pairs.bam-results/markdup.txt` for two duplicate records.
+With the aligner installed, run
+`nextflow run examples/bam/aligner.nf -output-dir results/ls-bam`
+to pass freshly aligned BAM through sorting, duplicate marking, indexing
+and index statistics. See [kira/bam](modules/kira/bam/README.md) for all
+31 commands and the input file order.
+
 ### SOLID and variant processing
 
 ```sh
@@ -111,6 +130,8 @@ make container-build MODULE=kira/bt
 nextflow run examples/bt -profile docker --example both -output-dir results/bt-docker
 make container-build MODULE=kira/ls-aligner
 nextflow run examples/ls-aligner -profile docker -output-dir results/ls-aligner-docker
+make container-build MODULE=kira/bam
+nextflow run examples/bam -profile docker -output-dir results/bam-docker
 ```
 
 See [installation](docs/installation.md) for macOS, Linux, Apptainer and
@@ -121,7 +142,8 @@ describes the tuple contract and task resources.
 
 The requested namespace is `kira`. Confirm publication before using these
 commands. For local use, include `'./modules/kira/qc'`,
-`'./modules/kira/scg'`, `'./modules/kira/bt'` or `'./modules/kira/ls-aligner'`
+`'./modules/kira/scg'`, `'./modules/kira/bt'`, `'./modules/kira/ls-aligner'`
+or `'./modules/kira/bam'`
 in a root-level script.
 
 ```sh
@@ -129,6 +151,7 @@ nextflow module install kira/qc -version 0.1.0
 nextflow module install kira/scg -version 0.1.0
 nextflow module install kira/bt -version 0.1.0
 nextflow module install kira/ls-aligner -version 0.1.0
+nextflow module install kira/bam -version 0.1.0
 ```
 
 ```nextflow
@@ -136,6 +159,7 @@ include { KIRA_QC } from 'kira/qc'
 include { KIRA_SCG } from 'kira/scg'
 include { KIRA_BT } from 'kira/bt'
 include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
+include { KIRA_BAM } from 'kira/bam'
 ```
 
 ## Development
@@ -151,6 +175,9 @@ make check MODULE=kira/bt
 make container-test MODULE=kira/bt
 make check MODULE=kira/ls-aligner
 make container-test MODULE=kira/ls-aligner
+make check MODULE=kira/bam
+make container-test MODULE=kira/bam
+make test-ls-bam
 ```
 
 Make defaults to `MODULE=kira/qc`. Use `make check-all` to check all modules.
@@ -167,7 +194,8 @@ and [release checklist](docs/publishing.md).
 
 Licensed under [Apache-2.0](LICENSE). The upstream executables
 [kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/LICENSE),
-[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE) and
-[kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.0/LICENSE) use MIT.
+[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE),
+[kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.0/LICENSE) and
+[kira-bam](https://github.com/ARyaskov/kira-bam/blob/v0.6.1/LICENSE) use MIT.
 See the [upstream license discrepancy](docs/architecture.md#solid-and-variant-processing)
 before redistributing `kira-bio-tools`.

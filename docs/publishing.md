@@ -22,8 +22,8 @@ Ordinary CI and dry runs use no registry credential.
 
 Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
-`export MODULE=kira/scg`, `export MODULE=kira/bt` or
-`export MODULE=kira/ls-aligner`. Use the corresponding values throughout
+`export MODULE=kira/scg`, `export MODULE=kira/bt`,
+`export MODULE=kira/ls-aligner` or `export MODULE=kira/bam`. Use the corresponding values throughout
 steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
@@ -32,6 +32,7 @@ steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/scg | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-scg:0.5.1-1` | `publish kira/scg@0.1.0` |
 | kira/bt | [kira-bio-tools 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | `ghcr.io/aryaskov/kira-bio-tools:0.12.0-1` | `publish kira/bt@0.1.0` |
 | kira/ls-aligner | [kira-ls-aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.0-1` | `publish kira/ls-aligner@0.1.0` |
+| kira/bam | [kira-bam 0.6.1](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1) | `ghcr.io/aryaskov/kira-bam:0.6.1-1` | `publish kira/bam@0.1.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -214,6 +215,31 @@ path, = pathlib.Path("work").glob("*/*/Smoke.ls/Smoke.sam")
 rows = [line.split() for line in path.read_text().splitlines() if not line.startswith("@")]
 assert len(rows) == 24
 assert any(row[:4] == ["read0", "99", "chrTest", "391"] for row in rows)'
+)
+```
+
+## BAM smoke test after publication
+
+With `kira-bam` on PATH, run from the checkout root and verify that
+the count includes both records of all three pairs.
+
+```sh
+(
+  set -eu
+  project="$(mktemp -d)"
+  cp tests/fixtures/bam/pairs.sam "$project/"
+  cd "$project"
+  nextflow module install kira/bam -version 0.1.0
+  nextflow module list
+  cat > main.nf <<'NF'
+include { KIRA_BAM } from 'kira/bam'
+workflow {
+    KIRA_BAM(tuple([id: 'Smoke'], 'view', [file('pairs.sam')], [format: 'count']))
+    KIRA_BAM.out.primary.view()
+}
+NF
+  nextflow run main.nf
+  test "$(cat work/*/*/Smoke.bam-results/Smoke.txt)" = 6
 )
 ```
 

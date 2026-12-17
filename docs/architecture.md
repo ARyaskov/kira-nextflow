@@ -150,3 +150,30 @@ index with the SOLID report and checks the expected synthetic variant.
 These tests cover file exchange and known fixture placements. They do
 not establish real-data accuracy, splice junction recall, generalization
 of a fitted MAPQ profile or genome-scale memory needs.
+
+## Alignment processing and coverage
+
+The [0.6.1 release](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1)
+and [crate](https://static.crates.io/crates/kira-bam/kira-bam-0.6.1.crate)
+identify [7eae36f](https://github.com/ARyaskov/kira-bam/tree/7eae36f96d86be86eb6d20cf06eef5ed30d466a0).
+The [image](../containers/kira-bam/Dockerfile) verifies SHA-256
+`d6625582a7ae790a9087e8bbe81bfab2721a04b77cc205cb55a7411f8d096747`
+before building with the packaged lockfile.
+
+The wrapper supplies paths as positional arguments and stages each in a
+separate directory. Explicit roles bind sidecars to their primary files.
+A task can consume a BAI or CSI from another process without relying on
+its original basename. In 0.6.1, `view --count` ignores `-o` and
+`addreplacerg` expects literal tabs. The wrapper redirects count output
+and expands escaped read group separators before invoking the CLI.
+
+The [integration suite](../tests/bam.py) exercises all 31 subcommands
+and compares outputs with direct execution and expected fixture values.
+Two pairs share both start positions but have different base qualities.
+The third pair occupies a separate interval. Six records cover 160
+distinct bases. Duplicate marking must flag only the lower-quality pair.
+The [aligner example](../examples/bam/aligner.nf) checks a separate
+24-record BAM and joins its index by metadata before computing counts.
+These small fixtures exercise file exchange and specific alignment
+properties. They do not measure whole-genome performance or validate
+all combinations of upstream parameters.

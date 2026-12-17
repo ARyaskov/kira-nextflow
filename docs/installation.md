@@ -68,10 +68,19 @@ cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD
 kira_ls_aligner --version
 ```
 
+For `kira/bam` install the locked release. Add `kira-ls-aligner` for
+the aligner handoff. For reference-based `mpileup` see the
+[BAQ requirements](../modules/kira/bam/README.md#commands).
+
+```sh
+cargo install kira-bam --version '=0.6.1' --locked --jobs 2 --root "$PWD/.tools"
+kira-bam --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
 Keep the launcher and JAR together. When `htsfile` is already on PATH,
-the aligner tests additionally decode BAM and CRAM with HTSlib using
+the aligner and BAM tests additionally decode BAM and CRAM with HTSlib using
 a local reference cache. The tests report when this check is skipped.
 
 ```sh
@@ -87,7 +96,9 @@ make check
 make check MODULE=kira/scg
 make check MODULE=kira/bt
 make check MODULE=kira/ls-aligner
+make check MODULE=kira/bam
 make test-ls-solid
+make test-ls-bam
 ```
 
 ## Containers
@@ -105,6 +116,7 @@ make container-test
 make container-build container-test MODULE=kira/scg
 make container-build container-test MODULE=kira/bt
 make container-build container-test MODULE=kira/ls-aligner
+make container-build container-test MODULE=kira/bam
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -125,6 +137,9 @@ nextflow run examples/bt -profile apptainer --example both -output-dir results/b
 export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.0.sif"
 apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner:0.10.0-local
 nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-aligner-apptainer
+export KIRA_BAM_SIF="$PWD/kira-bam-0.6.1.sif"
+apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.1-local
+nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible
