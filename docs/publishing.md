@@ -33,6 +33,15 @@ A clean installation passed the duplicate marking, indexing and reporting
 example with the native binary and the public Docker image. Use a new
 module version for future changes.
 
+[kira/intervals 0.2.0](https://registry.nextflow.io/modules/kira/intervals@0.2.0)
+was published from the local Nextflow CLI on 2026-12-18. The registry
+bundle SHA-256 is `19eabd1216e7e65c73d1ac410cfbb3db55059a1997460503f99b7a4b2247f035`.
+A clean installation passed the KINT, alignment, indexed VCF and BigWig
+examples with the native binary and the public Docker image. ARM64 ran
+natively. The AMD64 version check and Docker tests used a temporary
+QEMU mount with AVX2 enabled. The image contains no emulator. Use a new
+module version for future changes.
+
 ## Pipeline v0.1.0
 
 The pipeline tag, module versions and container build numbers have
@@ -98,8 +107,9 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`),
 [SCG image](../modules/kira/scg/README.md#public-docker-image) (`0.5.2-1`),
 [BT image](../modules/kira/bt/README.md#public-docker-image) (`0.12.2-1`),
-[LS aligner image](../modules/kira/ls-aligner/README.md#public-docker-image) (`0.10.1-1`)
-and [BAM image](../modules/kira/bam/README.md#public-docker-image) (`0.6.3-1`)
+[LS aligner image](../modules/kira/ls-aligner/README.md#public-docker-image) (`0.10.1-1`),
+[BAM image](../modules/kira/bam/README.md#public-docker-image) (`0.6.3-1`)
+and [intervals image](../modules/kira/intervals/README.md#public-docker-image) (`0.1.0-2`)
 are public. Their release and architecture tags are already in use.
 When reusing the same image, skip the container upload and verify it
 in step 5. Use a new build number for any replacement image.

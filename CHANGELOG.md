@@ -41,7 +41,7 @@
 - Add a process-to-select example, CLI comparisons, cache recovery checks,
   a dedicated image and registry validation.
 
-## kira/intervals 0.2.0 (unreleased)
+## [kira/intervals 0.2.0](https://registry.nextflow.io/modules/kira/intervals@0.2.0) (2026-12-18)
 
 - Enable `alignment` and `bigwig` in the locked kira-intervals 0.1.0 build.
 - Support `fetch`, `signal`, `bamtobed`, `bedtobam` and `multicov`, completing
