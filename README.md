@@ -48,7 +48,7 @@ nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.1 | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/scg@0.1.1) |
 | [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.2 | [kira-bt 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/bt@0.1.2) |
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1) |
-| [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | Local source, pending registry publication |
+| [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/bam@0.2.0) |
 | [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/pairs](modules/kira/pairs/README.md) | KIRA_PAIRS | 0.1.0 | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/bm](modules/kira/bm/README.md) | KIRA_BM | 0.1.0 | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | 26.10.8 | Local source, pending registry publication |
@@ -291,8 +291,9 @@ task resources.
 
 Install [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1),
 [kira/scg 0.1.1](https://registry.nextflow.io/modules/kira/scg@0.1.1),
-[kira/bt 0.1.2](https://registry.nextflow.io/modules/kira/bt@0.1.2) or
-[kira/ls-aligner 0.1.1](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1) in a separate Nextflow project.
+[kira/bt 0.1.2](https://registry.nextflow.io/modules/kira/bt@0.1.2),
+[kira/ls-aligner 0.1.1](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1) or
+[kira/bam 0.2.0](https://registry.nextflow.io/modules/kira/bam@0.2.0) in a separate Nextflow project.
 Use the install command and import for each module you need.
 
 ```sh
@@ -300,6 +301,7 @@ nextflow module install kira/qc -version 0.1.1
 nextflow module install kira/scg -version 0.1.1
 nextflow module install kira/bt -version 0.1.2
 nextflow module install kira/ls-aligner -version 0.1.1
+nextflow module install kira/bam -version 0.2.0
 nextflow module list
 ```
 
@@ -308,14 +310,17 @@ include { KIRA_QC } from 'kira/qc'
 include { KIRA_SCG } from 'kira/scg'
 include { KIRA_BT } from 'kira/bt'
 include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
+include { KIRA_BAM } from 'kira/bam'
 ```
 
-Put `kira-qc 0.5.1`, `kira-scg 0.5.2`, `kira-bt 0.12.2` or
-`kira_ls_aligner 0.10.1` on the worker PATH, or configure the public
+Put `kira-qc 0.5.1`, `kira-scg 0.5.2`, `kira-bt 0.12.2`,
+`kira_ls_aligner 0.10.1` or `kira-bam 0.6.3` on the worker PATH,
+or configure the public
 [QC](modules/kira/qc/README.md#public-docker-image),
 [SCG](modules/kira/scg/README.md#public-docker-image),
-[BT](modules/kira/bt/README.md#public-docker-image) or
-[LS aligner](modules/kira/ls-aligner/README.md#public-docker-image) Docker image.
+[BT](modules/kira/bt/README.md#public-docker-image),
+[LS aligner](modules/kira/ls-aligner/README.md#public-docker-image) or
+[BAM](modules/kira/bam/README.md#public-docker-image) Docker image.
 See the [smoke test](docs/publishing.md#release-checklist-for-the-selected-module)
 for a complete example.
 
@@ -330,7 +335,6 @@ The following commands and imports are for the remaining modules once
 their versions appear in the registry.
 
 ```sh
-nextflow module install kira/bam -version 0.2.0
 nextflow module install kira/intervals -version 0.2.0
 nextflow module install kira/pairs -version 0.1.0
 nextflow module install kira/bm -version 0.1.0
@@ -338,7 +342,6 @@ nextflow module install kira/cluster -version 0.1.0
 ```
 
 ```nextflow
-include { KIRA_BAM } from 'kira/bam'
 include { KIRA_INTERVALS } from 'kira/intervals'
 include { KIRA_PAIRS } from 'kira/pairs'
 include { KIRA_BM } from 'kira/bm'

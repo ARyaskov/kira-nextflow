@@ -57,7 +57,7 @@
 - Add CLI comparisons, resume and failure checks, a dedicated container,
   execution profiles, CI coverage and registry preparation.
 
-## kira/bam 0.2.0 (unreleased)
+## [kira/bam 0.2.0](https://registry.nextflow.io/modules/kira/bam@0.2.0) (2026-12-18)
 
 - Support native BAQ, `redo_baq` and direct count output. Accept CRAM
   round trips that reorder auxiliary tags while preserving their values.
