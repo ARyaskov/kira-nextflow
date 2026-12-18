@@ -1,0 +1,52 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/intervals
+version: 0.1.0
+kind: Process
+description: Process genomic intervals, build KINT indexes and query regions with kira-intervals 0.1.0.
+license: Apache-2.0
+keywords: [intervals, bed, coverage, indexing, kint, fasta, annotation]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-intervals:
+      description: Interval arithmetic and persistent interval queries.
+      homepage: https://github.com/ARyaskov/kira-intervals
+      documentation: https://docs.rs/crate/kira-intervals/0.1.0
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata with a unique safe string id.
+    - name: mode
+      type: string
+      description: A supported kira-intervals subcommand.
+    - name: inputs
+      type: file
+      description: Ordered files for the selected mode, with A before B for joins.
+    - name: options
+      type: map
+      description: Validated settings for this mode, including any required seed or query region.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.intervals'
+      description: Primary product and task diagnostics.
+  - - *meta
+    - name: primary
+      type: file
+      description: KINT index, FASTA sequence file, BED projection or command text output.
+  - - *meta
+    - name: diagnostics
+      type: file
+      pattern: '*.stats.json'
+      description: Machine-readable execution report from the CLI.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira-intervals.
