@@ -53,6 +53,11 @@ def prepare():
     run("kira-bam", "view", "-H", "-o", "header.sam", BAM)
     run("kira-bam", "split", "--format", "part-%!.bam", BAM)
     Path("broken.bam").write_bytes(b"broken")
+    # The first read has Phred 40. A stored BQ offset of 10 reduces it to 30.
+    sam = Path("pairs.sam").read_text().splitlines()
+    read = next(line for line in sam if not line.startswith("@"))
+    header = [line for line in sam if line.startswith("@")]
+    Path("tagged.sam").write_text("\n".join([*header, read + "\tBQ:Z:" + "J" * 40, ""]))
 
 
 def case(name, command, files, **options):
@@ -61,6 +66,8 @@ def case(name, command, files, **options):
 
 def cases():
     parts = ["part-A.bam", "part-B.bam"]
+    tagged = ["tagged.sam", REF]
+    pileup = dict(extra=["reference"], region="chrTest:101-103", min_baseq=0)
     return [
         case("View", "view", [BAM]),
         case("Count", "view", [BAM, BAI], extra=["index"], format="count", region="chrTest:101-101"),
@@ -94,6 +101,9 @@ def cases():
         case("Samples", "samples", [BAM]),
         case("Amp", "ampliconstats", ["targets.bed", BAM, BAI], extra=["index"], metrics=True),
         case("Pile", "mpileup", [BAM, REF], extra=["reference"], baq=False, region="chrTest:101-102"),
+        case("Reuse", "mpileup", tagged, **pileup),
+        case("Redo", "mpileup", tagged, **pileup, redo_baq=True),
+        case("Unadjusted", "mpileup", tagged, **pileup, baq=False),
         case("Consensus", "consensus", [BAM], mode="majority", indels=True),
         case("Viewer", "tview", [BAM, BAI, REF], extra=["index", "reference"], position="chrTest:101", width=40),
         case("Reads", "fastq", [BAM], collate=True),
@@ -119,7 +129,7 @@ def probe(rows, label, cached=None, error=None):
         name, mode = row["id"], row["mode"]
         task, = [t for t in trace if f"({name} (" in t["name"]]
         assert task["status"] == ("CACHED" if name in (cached or set()) else "COMPLETED"), task
-        assert f"PRIMARY {name} 17 " in out and f"VERSION {name} kira-bam 0.6.1" in out
+        assert f"PRIMARY {name} 17 " in out and f"VERSION {name} kira-bam 0.6.3" in out
         assert f"METRICS {name} {str(mode == 'markdup').lower()}" in out
         assert f"SEQUENCE_INDEX {name} {str(mode in ('faidx', 'fqidx')).lower()}" in out
         assert f"READS {name} {4 if mode == 'fastq' else 0}" in out
@@ -159,8 +169,12 @@ def verify():
     assert product("View", "sam").read_text().startswith("@HD")
     assert records(product("View", "sam")) == expected
     assert records(product("Head", "sam")) == expected[:1]
-    for name in ("Sort", "Header", "Decode"):
-        assert records(product(name)) == expected
+    for name in ("Sort", "Header"):
+        assert records(product(name)) == expected, name
+    # CRAM stores the read group separately. A decoder may restore RG after the other tags.
+    for before, after in zip(expected, records(product("Decode")), strict=True):
+        assert before[:11] == after[:11]
+        assert sorted(before[11:]) == sorted(after[11:])
     for name in ("Cat", "Merge", "Collate", "Fix"):
         assert sorted(records(product(name))) == sorted(expected)
     parts = folder("Split") / "split"
@@ -194,6 +208,10 @@ def verify():
     assert product("Samples", "tsv").read_text().splitlines() == ["First", "Second"]
     assert "amp0001\tchrTest\t101\t140\t40\t2\t2.0000\t100.0000" in product("Amp", "tsv").read_text()
     assert product("Pile", "tsv").read_text().startswith("chrTest\t101\tA\t2\t")
+    for name, qualities in [("Reuse", "???"), ("Redo", "=>I"), ("Unadjusted", "III")]:
+        rows = [line.split("\t") for line in product(name, "tsv").read_text().splitlines()]
+        assert [r[1] for r in rows] == ["101", "102", "103"]
+        assert "".join(r[5] for r in rows) == qualities, rows
     assert "".join(product("Consensus", "fa").read_text().splitlines()[1:])[100:140] == expected[0][9]
     assert product("Viewer", "txt").read_text().startswith("chrTest:101-140\n")
     for label, count in [("R1", 3), ("R2", 3), ("singletons", 0), ("orphans", 0)]:
@@ -216,16 +234,19 @@ def verify():
 
 
 def negatives():
-    for row, error in [
+    for index, (row, error) in enumerate([
         (case("NoIndex", "view", [BAM], region="chrTest"), "Check the index file role"),
+        (case("NoBaqRef", "mpileup", [BAM], redo_baq=True), "Expected a reference"),
+        (case("BaqConflict", "mpileup", [BAM, REF], extra=["reference"], baq=False, redo_baq=True),
+         "redo_baq conflicts with baq"),
         (case("NoRef", "calmd", [BAM]), "Expected a reference"),
         (case("Unsafe", "sort", [BAM], args="--help"), "Unsupported sort option"),
         (case("BadGroup", "addreplacerg", [BAM], rg_line="ID:Z", mode="typo"), "Invalid read group mode"),
         (case("NoMates", "markdup", ["no-tags.bam"]), "requires a valid MC tag"),
         (case("Broken", "quickcheck", ["broken.bam"]), "unrecognized sequence format"),
         (case("bad;id", "head", [BAM]), "Expected a safe sample identifier"),
-    ]:
-        probe([row], row["mode"] + "-error", error=error)
+    ]):
+        probe([row], row["mode"] + "-" + str(index) + "-error", error=error)
 
 
 def integration():
@@ -260,7 +281,7 @@ def examples(docker, aligner):
     else:
         check_marked(root / "Pairs.bam-results", "Pairs", 6, 2)
         index = root / "Pairs.index.bam-results/Pairs.index.bai"
-        assert "Pairs (batch 7) used kira-bam 0.6.1" in output
+        assert "Pairs (batch 7) used kira-bam 0.6.3" in output
         flag = json.loads((root / "Pairs.flagstat.bam-results/Pairs.flagstat.json").read_text())
         assert flag["QC-passed reads"]["duplicates"] == 2
         assert "chrTest\t1\t2400\t4\t160\t" in (root / "Pairs.coverage.bam-results/Pairs.coverage.tsv").read_text()
@@ -269,7 +290,7 @@ def examples(docker, aligner):
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == (5 if aligner else 6)
         assert all("docker run" in script for script in scripts)
-        assert sum("kira-bam:0.6.1-local" in s for s in scripts) == (4 if aligner else 6)
+        assert sum("kira-bam:0.6.3-local" in s for s in scripts) == (4 if aligner else 6)
         assert Path("trace.tsv").read_text().count("COMPLETED") == len(scripts)
     print("Verified", "aligner handoff" if aligner else "BAM example", "in Docker" if docker else "locally")
 

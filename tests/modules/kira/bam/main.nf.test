@@ -23,7 +23,7 @@ nextflow_process {
                 assert rows.collect { it[0] }.toSet() == [[id: 'Count', batch: 7], [id: 'Reads', batch: 8]].toSet()
                 rows.each { meta, value ->
                     if (channel == 'version') {
-                        assert value == 'kira-bam 0.6.1'
+                        assert value == 'kira-bam 0.6.3'
                     } else if (channel in ['metrics', 'sequence_index']) {
                         assert value == null
                     } else if (channel in ['reads', 'parts']) {

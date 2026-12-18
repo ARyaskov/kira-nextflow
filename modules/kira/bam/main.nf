@@ -34,7 +34,7 @@ def bamFlags(mode, opt) {
         bedcov: ['min_mapq'],
         samples: ['expand'],
         ampliconstats: ['primers', 'metrics', 'min_mapq', 'pos_margin', 'min_depth'],
-        mpileup: ['region', 'min_mapq', 'min_baseq', 'max_depth', 'all_positions', 'baq', 'count_orphans', 'disable_overlap_removal'],
+        mpileup: ['region', 'min_mapq', 'min_baseq', 'max_depth', 'all_positions', 'baq', 'redo_baq', 'count_orphans', 'disable_overlap_removal'],
         consensus: ['mode', 'indels', 'min_mapq', 'min_baseq', 'min_depth', 'line_width', 'call_fraction'],
         tview: ['position', 'width', 'depth'],
         fastq: ['fasta', 'casava', 'collate'],
@@ -45,7 +45,7 @@ def bamFlags(mode, opt) {
     if (!allowed.containsKey(mode)) {
         error("Unsupported kira-bam mode: ${mode}")
     }
-    def switches = ['drop_tags', 'header_only', 'unmapped', 'name_sort', 'markdup', 'fast', 'add_mate_score', 'template_cigar', 'remove_unmapped_and_secondary', 'samtools_compat', 'remove_dups', 'include_fails', 'supplementary', 'mode_ancient', 'all_positions', 'aa', 'no_header', 'expand', 'primers', 'metrics', 'baq', 'count_orphans', 'disable_overlap_removal', 'indels', 'fasta', 'casava', 'collate', 'use_equals', 'hard_clip', 'both_ends', 'strand']
+    def switches = ['drop_tags', 'header_only', 'unmapped', 'name_sort', 'markdup', 'fast', 'add_mate_score', 'template_cigar', 'remove_unmapped_and_secondary', 'samtools_compat', 'remove_dups', 'include_fails', 'supplementary', 'mode_ancient', 'all_positions', 'aa', 'no_header', 'expand', 'primers', 'metrics', 'baq', 'redo_baq', 'count_orphans', 'disable_overlap_removal', 'indels', 'fasta', 'casava', 'collate', 'use_equals', 'hard_clip', 'both_ends', 'strand']
     def text = ['tag', 'rg_line', 'mode', 'barcode_tag', 'assembly', 'species', 'uri', 'sample_name', 'columns', 'quality_policy', 'position', 'rg_id', 'region']
     return opt
         .collect { key, value ->
@@ -63,10 +63,10 @@ def bamFlags(mode, opt) {
                 if (key == 'baq' && !value) {
                     return '--no-BAQ'
                 }
+                if (key == 'redo_baq') {
+                    return value ? '--redo-BAQ' : ''
+                }
                 return value ? flag : ''
-            }
-            if (key == 'rg_line' && value instanceof String && !value.contains('\t')) {
-                value = value.replace('\\t', '\t')
             }
             if (key in text) {
                 return "${flag}=${bamQuote(value)}"
@@ -138,8 +138,11 @@ def bamPlan(id, mode, count, opt, cpus, memoryMB) {
     if (ref && mode in ['quickcheck', 'index', 'idxstats', 'faidx', 'fqidx', 'dict', 'bedcov', 'import']) {
         error("Unexpected reference for ${mode}")
     }
-    if (!ref && ('fai' in roles || format == 'cram' || mode == 'calmd' || opt.baq)) {
+    if (!ref && ('fai' in roles || format == 'cram' || mode == 'calmd' || opt.baq || opt.redo_baq)) {
         error("Expected a reference for ${mode}")
+    }
+    if (opt.redo_baq && opt.baq == false) {
+        error('redo_baq conflicts with baq: false')
     }
     if ('bed' in roles && !(mode in ['depth', 'stats'])) {
         error('The bed extra role is for depth or stats')
@@ -148,9 +151,8 @@ def bamPlan(id, mode, count, opt, cpus, memoryMB) {
         if (opt.containsKey('mode') && !(opt.mode in ['orphan-only', 'overwrite_all', 'overwrite_orphans', 'lenient'])) {
             error('Invalid read group mode')
         }
-        def fields = opt.rg_line?.replace('\\t', '\t')?.split('\t')?.findAll { field -> field.startsWith('ID:') }
-        if (!fields || fields.size() != 1 || fields[0] == 'ID:') {
-            error('Expected one nonempty read group ID')
+        if (!opt.rg_line) {
+            error('Expected a read group line')
         }
     }
     if (mode == 'sort' && opt.markdup && opt.name_sort) {
@@ -197,10 +199,6 @@ def bamPlan(id, mode, count, opt, cpus, memoryMB) {
     def after = ''
     if (mode == 'view') {
         flags += format == 'sam' ? (opt.header_only ? '' : ' --with-header') : " --${format}"
-        if (format == 'count') {
-            // The released CLI ignores -o for count output.
-            dest = "> ${path}"
-        }
         if (opt.containsKey('region')) {
             inputs += " -- ${bamQuote(opt.region)}"
         }
@@ -304,7 +302,7 @@ process KIRA_BAM {
     set -eo pipefail
     BAM_VERSION=\$(kira-bam --version)
     export BAM_VERSION
-    [[ "\$BAM_VERSION" == 'kira-bam 0.6.1' ]] || { echo 'Expected kira-bam 0.6.1' >&2; exit 1; }
+    [[ "\$BAM_VERSION" == 'kira-bam 0.6.3' ]] || { echo 'Expected kira-bam 0.6.3' >&2; exit 1; }
     export RAYON_NUM_THREADS=${task.cpus}
     shopt -s dotglob failglob
     set -- ${sources}

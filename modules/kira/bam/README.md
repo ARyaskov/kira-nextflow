@@ -1,9 +1,9 @@
 # kira/bam
 
-Run one [kira-bam 0.6.1](https://github.com/ARyaskov/kira-bam/tree/v0.6.1)
+Run one [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/tree/v0.6.3)
 command per task with Nextflow 26.10.8 or later. Install the executable on
 the worker PATH or configure a container for `KIRA_BAM`. The module version
-is 0.1.0. This wrapper is licensed under Apache-2.0 and the tool under MIT.
+is 0.2.0. This wrapper is licensed under Apache-2.0 and the tool under MIT.
 
 ## Example
 
@@ -85,7 +85,7 @@ tuple([id: 'Decode'], 'view', [cram, fasta, fai],
 | `bedcov` | BED, BAM | `min_mapq` |
 | `samples` | One or more alignments | `expand` |
 | `ampliconstats` | BED, alignment | `primers`, `metrics`, `min_mapq`, `pos_margin`, `min_depth` |
-| `mpileup` | One or more alignments | `region`, `min_mapq`, `min_baseq`, `max_depth`, `all_positions`, `baq`, `count_orphans`, `disable_overlap_removal` |
+| `mpileup` | One or more alignments | `region`, `min_mapq`, `min_baseq`, `max_depth`, `all_positions`, `baq`, `redo_baq`, `count_orphans`, `disable_overlap_removal` |
 | `consensus` | Coordinate-sorted alignment | `mode`, `indels`, `min_mapq`, `min_baseq`, `min_depth`, `line_width`, `call_fraction` |
 | `tview` | BAM | Required `position`, optional `width` and `depth` |
 | `fastq` | Alignment | `fasta`, `casava`, `collate` |
@@ -93,11 +93,19 @@ tuple([id: 'Decode'], 'view', [cram, fasta, fai],
 | `calmd` | Alignment plus `reference` role | `use_equals`, `samtools_compat` |
 | `ampliconclip` | Alignment, primer BED | `hard_clip`, `both_ends`, `strand`, `tolerance` |
 
-With a reference, `mpileup` defaults to BAQ and needs external `samtools`
-on PATH or via `KIRA_BAM_SAMTOOLS`. The supplied image contains only the
-native implementation. Choose `baq: false` explicitly for native pileup
-without BAQ. This changes the quality adjustment. A `quickcheck` pass
-does not establish that every interior record decodes.
+With a reference, `mpileup` applies base alignment quality adjustment
+(BAQ) natively. The worker does not need `samtools`. By default an
+existing `BQ` tag supplies the adjustment. Set `redo_baq: true` to
+recompute it with `--redo-BAQ` or `baq: false` to disable it. Both `baq: true`
+and `redo_baq: true` require the `reference` role. Combining `redo_baq: true`
+and `baq: false` is an error.
+
+```nextflow
+tuple([id: 'Recompute'], 'mpileup', [bam, fasta],
+      [extra: ['reference'], redo_baq: true])
+```
+
+A `quickcheck` pass does not establish that every interior record decodes.
 
 ## Outputs and resources
 
@@ -111,7 +119,7 @@ Every channel emits `(meta, value)` with the original metadata.
 | `sequence_index` | FAI or FQI, also the primary file when `select` is absent, otherwise null for unrelated commands |
 | `reads` | Four files in R1, R2, singleton, orphan order for `fastq`, otherwise an empty list |
 | `parts` | BAM paths for `split`, otherwise an empty list |
-| `version` | `kira-bam 0.6.1` |
+| `version` | `kira-bam 0.6.3` |
 
 Publish `results` once per unique ID or route stages to different output
 directories. Chain `primary` within a workflow. Pair a BAM and its index
