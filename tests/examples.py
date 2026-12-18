@@ -35,7 +35,7 @@ def example(mode, docker):
             assert sum(p.is_file() for p in folder.rglob("*")) == (6 if len(lengths) == 1 else 13)
         if docker:
             script, = Path(directory).glob("work/*/*/.command.run")
-            assert "docker run" in script.read_text() and "kira-qc:0.5.1-local" in script.read_text()
+            assert "docker run" in script.read_text() and "kira-qc-nextflow:0.5.1-local" in script.read_text()
             assert "COMPLETED" in (Path(directory) / "trace.tsv").read_text()
 
 

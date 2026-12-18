@@ -55,7 +55,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
 | --- | --- | --- | --- |
-| kira/qc | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-qc:0.5.1-1` | `publish kira/qc@0.1.1` |
+| kira/qc | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-qc-nextflow:0.5.1-1` | `publish kira/qc@0.1.1` |
 | kira/scg | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | `ghcr.io/aryaskov/kira-scg:0.5.2-1` | `publish kira/scg@0.1.1` |
 | kira/bt | [kira-bio-tools 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2) | `ghcr.io/aryaskov/kira-bio-tools:0.12.2-1` | `publish kira/bt@0.1.2` |
 | kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
@@ -84,7 +84,7 @@ For `kira/bt`, check the executable with `kira-bt --version`. Run
    **Prepare KIRA container** with publication disabled. Require both
    architecture jobs to pass on the reviewed revision.
 4. **Publish the container only with authorization.** Confirm the candidate tag
-   `ghcr.io/aryaskov/kira-qc:0.5.1-1` and both architecture tags are unused.
+   `ghcr.io/aryaskov/kira-qc-nextflow:0.5.1-1` and both architecture tags are unused.
    Dispatch the same workflow on the approved main revision with
    `publish=true`. Approve the protected job after both native tests.
    It pushes the tested images and creates the index. If publication

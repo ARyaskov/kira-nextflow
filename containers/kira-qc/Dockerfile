@@ -4,7 +4,7 @@ ADD --checksum=sha256:e1d0988f1f730d0f37bf52bba344972f76f939c9fa07664df7832f922e
 RUN tar xzf qc.crate && cargo install --locked --no-default-features --jobs 2 --path kira-qc-0.5.1 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-qc" \
+LABEL org.opencontainers.image.title="kira-qc-nextflow" \
       org.opencontainers.image.version="0.5.1-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1" \

@@ -3,6 +3,7 @@ IMAGE_VARIANT :=
 IMAGE_BUILD := 1
 ifeq ($(MODULE),kira/qc)
 TOOL := kira-qc
+IMAGE_REPOSITORY := kira-qc-nextflow
 VERSION := 0.5.1
 INTEGRATION := tests/integration.py
 EXAMPLES := tests/examples.py
@@ -57,8 +58,9 @@ $(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner, 
 endif
 PACKAGE ?= $(TOOL)
 VERSION_NAME ?= $(TOOL)
-IMAGE := $(PACKAGE):$(VERSION)$(IMAGE_VARIANT)-local
-RELEASE_IMAGE := ghcr.io/aryaskov/$(PACKAGE):$(VERSION)-$(IMAGE_BUILD)
+IMAGE_REPOSITORY ?= $(PACKAGE)
+IMAGE := $(IMAGE_REPOSITORY):$(VERSION)$(IMAGE_VARIANT)-local
+RELEASE_IMAGE := ghcr.io/aryaskov/$(IMAGE_REPOSITORY):$(VERSION)-$(IMAGE_BUILD)
 export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
