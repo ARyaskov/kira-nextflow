@@ -4,9 +4,10 @@ ADD --checksum=sha256:78dc1d46e629fdee3bf576cc6b78d77a8dcb54c54c65dd07ffef8f6495
 RUN tar xzf aligner.crate && cargo install --locked --jobs 2 --path kira-ls-aligner-0.10.1 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-ls-aligner" \
+LABEL org.opencontainers.image.title="kira-ls-aligner-nextflow" \
       org.opencontainers.image.version="0.10.1-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
+      org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1"
 # Nextflow uses ps when collecting task statistics.
 RUN printf '%s\n' 'deb http://snapshot.debian.org/archive/debian/20261215T000000Z/ trixie main' > /etc/apt/sources.list \

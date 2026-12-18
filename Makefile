@@ -23,6 +23,7 @@ EXAMPLES := tests/bt.py --examples
 else ifeq ($(MODULE),kira/ls-aligner)
 TOOL := kira_ls_aligner
 PACKAGE := kira-ls-aligner
+IMAGE_REPOSITORY := kira-ls-aligner-nextflow
 VERSION_NAME := kira-ls-aligner
 VERSION := 0.10.1
 INTEGRATION := tests/ls_aligner.py

@@ -251,7 +251,7 @@ def examples(docker, solid):
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == (2 if solid else 5)
         assert all("docker run" in script for script in scripts)
-        assert sum("kira-ls-aligner:0.10.1-local" in s for s in scripts) == (1 if solid else 5)
+        assert sum("kira-ls-aligner-nextflow:0.10.1-local" in s for s in scripts) == (1 if solid else 5)
         assert Path("trace.tsv").read_text().count("COMPLETED") == len(scripts)
     print("Verified", "SOLID index handoff" if solid else "alignment example", "in Docker" if docker else "locally")
 
