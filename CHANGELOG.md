@@ -1,41 +1,45 @@
 # Changelog
 
-## kira/bam 0.1.0 (unreleased)
+## kira/bam 0.2.0 (unreleased)
 
-- Wrap all 31 kira-bam 0.6.1 subcommands with typed inputs, explicit
+- Support native BAQ, `redo_baq` and direct count output. Accept CRAM
+  round trips that reorder auxiliary tags while preserving their values.
+- Wrap all 31 kira-bam 0.6.3 subcommands with typed inputs, explicit
   auxiliary files and named outputs.
 - Add examples for paired duplicate marking and processing aligner output.
 - Add synthetic alignment tests, cache recovery checks, a dedicated image
   and module selection in Make and CI.
 
-## kira/ls-aligner 0.1.0 (unreleased)
+## kira/ls-aligner 0.1.1 (unreleased)
 
-- Wrap kira-ls-aligner 0.10.0 for reference indexing, read alignment,
+- Wrap kira-ls-aligner 0.10.1 for reference indexing, read alignment,
   SAM evaluation, MAPQ profiles and the tuning table.
 - Support single, paired and interleaved reads with SAM, PAF, BAM and
   CRAM output, optional coordinate sorting, duplicate marking and BAI.
 - Add a CPU image, alignment tests and an example passing an index to SOLID.
 
-## kira/bt 0.1.0 (unreleased)
+## kira/bt 0.1.1 (unreleased)
 
 - Add SOLID from single or paired FASTQ, explicit calling, indexed output,
   provenance reports and finite alignment and coordinate jobs.
-- Wrap batch operations from kira-bio-tools 0.12.0 for variant processing,
+- Wrap batch operations from kira-bio-tools 0.12.1 for variant processing,
   annotation, indexing, sample analysis, BAM and Zarr.
 - Add synthetic examples, CLI comparisons, cache recovery tests, a dedicated
   container and module selection in Make and CI.
 
-## kira/scg 0.1.0 (unreleased)
+## kira/scg 0.1.1 (unreleased)
 
-- Wrap kira-scg 0.5.1 for integrated analysis and standalone matrix QC.
+- Test nullable AnnData cell indices, feature indices and category labels.
+- Wrap kira-scg 0.5.2 for integrated analysis and standalone matrix QC.
 - Preserve sample metadata, H5AD, summaries, cell tables and analysis outputs.
 - Add a synthetic example, direct CLI comparisons, sparse count round trips,
   partial cache recovery tests and a dedicated container.
 - Select either module in Make and the manual release workflows.
 
-## kira/qc 0.1.0 (unreleased)
+## kira/qc 0.1.1 (unreleased)
 
-- Wrap kira-qc 0.5.0 for single, paired and interleaved FASTQ input.
+- Verify the canonical BGZF end marker and rejection of unterminated inputs.
+- Wrap kira-qc 0.5.1 for single, paired and interleaved FASTQ input.
 - Return sample-linked text, HTML, ZIP, JSON, pair statistics and tool version.
 - Provide local and container examples, direct comparisons, cache recovery
   tests and manual release workflows.

@@ -33,10 +33,13 @@ nextflow -version
 ## Local executable and tests
 
 Use Rust 1.100.1. Install the selected executable once per worker environment.
-A worker using a container needs only the image.
+A worker using a container needs only the image. For a local upgrade,
+use the same `--root` as the previous installation. If Cargo reports an
+unmanaged executable, check its path and ownership before replacing it.
+Start a fresh Nextflow session after updating the worker executables.
 
 ```sh
-cargo install kira-qc --version '=0.5.0' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
+cargo install kira-qc --version '=0.5.1' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
 kira-qc --version
 ```
 
@@ -46,7 +49,7 @@ Make and zlib development headers. See the [locked build](../containers/kira-scg
 and the [dependency audit](architecture.md#single-cell-analysis-and-qc).
 
 ```sh
-cargo install kira-scg --version '=0.5.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-scg --version '=0.5.2' --locked --jobs 2 --root "$PWD/.tools"
 kira-scg --version
 ```
 
@@ -55,7 +58,7 @@ to obtain the `kira-bt` executable. Use the [container build](../containers/kira
 for the exact source checksum and native build environment.
 
 ```sh
-cargo install kira-bio-tools --version '=0.12.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bio-tools --version '=0.12.1' --locked --jobs 2 --root "$PWD/.tools"
 kira-bt --version
 ```
 
@@ -64,16 +67,16 @@ name uses hyphens and the executable uses underscores. Install both
 `kira-ls-aligner` and `kira-bio-tools` for the SOLID index example.
 
 ```sh
-cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-ls-aligner --version '=0.10.1' --locked --jobs 2 --root "$PWD/.tools"
 kira_ls_aligner --version
 ```
 
 For `kira/bam` install the locked release. Add `kira-ls-aligner` for
 the aligner handoff. For reference-based `mpileup` see the
-[BAQ requirements](../modules/kira/bam/README.md#commands).
+[native BAQ options](../modules/kira/bam/README.md#commands).
 
 ```sh
-cargo install kira-bam --version '=0.6.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bam --version '=0.6.3' --locked --jobs 2 --root "$PWD/.tools"
 kira-bam --version
 ```
 
@@ -125,20 +128,20 @@ SIF of the same architecture. The profile defaults to the file below in
 the launch directory. Set an absolute path to override it.
 
 ```sh
-export KIRA_QC_SIF="$PWD/kira-qc-0.5.0.sif"
-apptainer build "$KIRA_QC_SIF" docker-daemon://kira-qc:0.5.0-local
+export KIRA_QC_SIF="$PWD/kira-qc-0.5.1.sif"
+apptainer build "$KIRA_QC_SIF" docker-daemon://kira-qc:0.5.1-local
 nextflow run examples/qc -profile apptainer --example paired -output-dir results/apptainer
-export KIRA_SCG_SIF="$PWD/kira-scg-0.5.1.sif"
-apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.1-local
+export KIRA_SCG_SIF="$PWD/kira-scg-0.5.2.sif"
+apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.2-local
 nextflow run examples/scg -profile apptainer --example both -output-dir results/scg-apptainer
-export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.0.sif"
-apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.0-local
+export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.1.sif"
+apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.1-local
 nextflow run examples/bt -profile apptainer --example both -output-dir results/bt-apptainer
-export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.0.sif"
-apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner:0.10.0-local
+export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.1.sif"
+apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner:0.10.1-local
 nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-aligner-apptainer
-export KIRA_BAM_SIF="$PWD/kira-bam-0.6.1.sif"
-apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.1-local
+export KIRA_BAM_SIF="$PWD/kira-bam-0.6.3.sif"
+apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.3-local
 nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
 ```
 

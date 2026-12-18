@@ -23,36 +23,37 @@ suite exercises that case.
 
 ### Pinned implementation
 
-* [Release 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0)
-  and [source 99b80d9](https://github.com/ARyaskov/kira-qc/tree/99b80d982359a5ccba30ca0b590eba5ebd2ef463)
+* [Release 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1)
+  and [source afbe1a2](https://github.com/ARyaskov/kira-qc/tree/afbe1a23b4a60255959ed5ec071a8b3bf77fe0bf)
   match the published crate's VCS record.
-* The [crate](https://static.crates.io/crates/kira-qc/kira-qc-0.5.0.crate)
-  has SHA-256 `58e8ac0b978f42b5ff74cea798c47509dd0b39b58126d304560542931e6fe444`.
+* The [crate](https://static.crates.io/crates/kira-qc/kira-qc-0.5.1.crate)
+  has SHA-256 `e1d0988f1f730d0f37bf52bba344972f76f939c9fa07664df7832f922e301a4e`.
   The image uses Rust 1.100.1, the packaged lockfile, digest-pinned
   multi-platform base images and a signed Debian snapshot. No native
   CPU flags are set. Upstream runtime dispatch and fallback remain intact.
   Disabling the default latex feature removes PDF/LaTeX dependencies.
   No verified public upstream image was available during the audit.
-* [CLI behavior](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/src/cli/run.rs)
+* [CLI behavior](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/src/cli/run.rs)
   takes precedence over the short help for sample names. Despite the
   single-file wording, an explicit name works with two ordered files
   under `--paired`. Reversed marked mates fail. Independent inputs need
   separate tasks. Pair validation uses temporary unpacked files as
-  described in the [paired guide](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/docs/paired.md).
-* The [upstream example](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/examples/workflows/main.nf)
+  described in the [paired guide](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/docs/paired.md).
+* The [upstream example](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/examples/workflows/main.nf)
   forces Phred+33 and discards extracted files. This module uses upstream
   automatic encoding and retains extraction with `--json`. Each report
   has four extracted files and two siblings. Both mate layouts also
   write one joint TSV. The internal lock file is excluded. No generic
   pipeline summary is synthesized.
-* The [memory budget](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/docs/memory.md)
+* The [memory budget](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/docs/memory.md)
   is an estimate. CPU allocation controls worker count. Neither bounds
   all auxiliary work. Set executor limits separately.
 
 ### Verification boundaries
 
-The integration suite generates gzip and BGZF data locally. With the
-timestamp fixed, the CLI and isolated process must agree on complete
+The integration suite generates gzip and BGZF data locally. It uses the
+canonical BGZF terminator and verifies rejection of a missing marker.
+With the timestamp fixed, the CLI and isolated process must agree on complete
 parsed JSON, text, HTML, TSV and ZIP bytes. The test also opens each ZIP,
 checks CRCs and compares extracted members. A separate failure injection
 removes only the R2 JSON after successful execution. Never reuse a mutable
@@ -63,13 +64,11 @@ changing local builds.
 
 ## Single-cell analysis and QC
 
-The [0.5.1 release](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1)
-and the VCS record in the [published crate](https://static.crates.io/crates/kira-scg/kira-scg-0.5.1.crate)
-identify [d62a46a](https://github.com/ARyaskov/kira-scg/tree/d62a46a72ad7dd58cd4123d465486089dda7a7b4).
-The crate SHA-256 is `e0e6754300270c8225bc9a08619a4698e33af9126bdcc2e8f3d20a36e3b876ec`.
+The [0.5.2 release](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2)
+and the VCS record in the [published crate](https://static.crates.io/crates/kira-scg/kira-scg-0.5.2.crate)
+identify [653af9d](https://github.com/ARyaskov/kira-scg/tree/653af9dc6b2a5fbe9de22adde39e7a5fd8a3fede).
+The crate SHA-256 is `f44fe882d4942802ee4e8906950cd89658b08c8c085b2a344759044a0d73acb0`.
 The image keeps the default features, bundled HDF5 and upstream lockfile.
-Cargo reports that two locked releases were yanked, `pin-project-lite 0.2.17`
-and `private-gemm-x86 0.1.20`. Review these pins before publishing an image.
 No public upstream image was verified.
 
 One task stages a single path, including a whole directory for a 10x MEX
@@ -81,7 +80,12 @@ environment value records whether the tool emitted a marker table. This
 lets Nextflow distinguish an absent contrast from a lost cached file.
 
 The [integration test](../tests/scg.py) runs the isolated module on
-compressed MEX and on an H5AD counts layer. It compares file inventories,
+compressed MEX, an H5AD counts layer and a sparse AnnData fixture with
+nullable string indices and a reversed category dictionary for gene names.
+The [fixture generator](../tests/fixtures/scg/create_nullable.py) reads
+the same MEX records. Regeneration uses h5py 3.16.0 and NumPy 2.5.5.
+The checked-in H5AD keeps the test runner independent of those packages.
+The suite compares file inventories,
 TSV bytes and parsed JSON with direct commands, excluding timings and
 task-specific paths. It validates the saved analysis arrays and exports
 both H5AD count matrices to MEX to check every sparse entry, gene and
@@ -90,15 +94,19 @@ synthetic data. They do not measure biological accuracy or scalability.
 
 ## SOLID and variant processing
 
-The [0.12.0 release](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0)
-and the [crate](https://static.crates.io/crates/kira-bio-tools/kira-bio-tools-0.12.0.crate)
-identify [6ba7961](https://github.com/ARyaskov/kira-bio-tools/tree/6ba79615d0365b31c5ec805fcf3ca3b6c306c813).
-The crate SHA-256 is `e6e7ad12cbb38feee0f19cbf50b2bb55d4cfcf678efd3daeb6a10cf5358af20f`.
-The [manifest](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.0/Cargo.toml)
-declares MIT while [LICENSE](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.0/LICENSE)
+The [0.12.1 release](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1)
+and the [crate](https://static.crates.io/crates/kira-bio-tools/kira-bio-tools-0.12.1.crate)
+identify [745e2cb](https://github.com/ARyaskov/kira-bio-tools/tree/745e2cb20a2cd56687a582932d4fea7734c19b10).
+The crate SHA-256 is `90a9a23d5811666e154d8f0ffddf8261c38000ada537983629f3b02abd05b18a`.
+The [manifest](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.1/Cargo.toml)
+declares MIT while [LICENSE](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.1/LICENSE)
 contains Apache-2.0. The local image retains the license and bundled notices.
 Clarify this discrepancy with upstream before redistributing the binary.
 The Nextflow wrapper uses this repository's Apache-2.0 license.
+
+The SOLID lockfile includes kira-ls-aligner 0.10.1. Both tools embed
+kira-bam 0.6.2 as a library. The independent `kira/bam` process runs
+the 0.6.3 executable. The module pins preserve these upstream lockfiles.
 
 The [process](../modules/kira/bt/main.nf) selects a command from an allowlist,
 stages every file separately and keeps output paths under one sample directory.
@@ -106,7 +114,7 @@ SOLID uses the upstream pileup default unless the caller is explicitly enabled.
 The module disables the debugging BAM dump and ambient pileup overrides.
 Workers copy mutable job state before execution. A local reference replaces
 the preparation path in the private copy for the windows command.
-For `convert` the 0.12.0 CLI writes VCF on stdout even when given an output
+For `convert` the 0.12.1 CLI writes VCF on stdout even when given an output
 path and type. The wrapper captures VCF, checks for a header and uses `view`
 to encode compressed VCF or BCF. Tests decode the BCF and compare records.
 
@@ -121,10 +129,10 @@ accuracy or whole-genome performance.
 
 ## Read alignment and evaluation
 
-The [0.10.0 release](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0)
-and [crate](https://static.crates.io/crates/kira-ls-aligner/kira-ls-aligner-0.10.0.crate)
-identify [ef5ed8a](https://github.com/ARyaskov/kira-ls-aligner/tree/ef5ed8ac08aa2be882aa0b16ba5d60dcc7ab616f).
-The crate SHA-256 is `c42a7f47573392e1f6d1f35b3aafafe74c46d3051e9ede046552b1c98ff2c5ed`.
+The [0.10.1 release](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1)
+and [crate](https://static.crates.io/crates/kira-ls-aligner/kira-ls-aligner-0.10.1.crate)
+identify [662e214](https://github.com/ARyaskov/kira-ls-aligner/tree/662e214649a7ea5aa535d2ee36aff80e06690cd8).
+The crate SHA-256 is `78dc1d46e629fdee3bf576cc6b78d77a8dcb54c54c65dd07ffef8f6495691e2d`.
 The [image](../containers/kira-ls-aligner/Dockerfile) uses the locked CPU
 build. The process requires the exact version reported by `kira_ls_aligner`.
 
@@ -153,19 +161,21 @@ of a fitted MAPQ profile or genome-scale memory needs.
 
 ## Alignment processing and coverage
 
-The [0.6.1 release](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1)
-and [crate](https://static.crates.io/crates/kira-bam/kira-bam-0.6.1.crate)
-identify [7eae36f](https://github.com/ARyaskov/kira-bam/tree/7eae36f96d86be86eb6d20cf06eef5ed30d466a0).
+The [0.6.3 release](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3)
+and [crate](https://static.crates.io/crates/kira-bam/kira-bam-0.6.3.crate)
+identify [6f0bb0b](https://github.com/ARyaskov/kira-bam/tree/6f0bb0bec220a15128da8eec7940d6009b5e0f59).
 The [image](../containers/kira-bam/Dockerfile) verifies SHA-256
-`d6625582a7ae790a9087e8bbe81bfab2721a04b77cc205cb55a7411f8d096747`
+`b4b4675da7f6d05d3ebbb8d489999bd0f8f948615f890ef2f13cab36b928f661`
 before building with the packaged lockfile.
 
 The wrapper supplies paths as positional arguments and stages each in a
 separate directory. Explicit roles bind sidecars to their primary files.
 A task can consume a BAI or CSI from another process without relying on
-its original basename. In 0.6.1, `view --count` ignores `-o` and
-`addreplacerg` expects literal tabs. The wrapper redirects count output
-and expands escaped read group separators before invoking the CLI.
+its original basename. The CLI now handles `view --count -o` and escaped
+tabs in `addreplacerg` directly. Reference-aware `mpileup` uses native BAQ.
+A read with a stored quality offset distinguishes reuse from recomputation
+and disabled adjustment. The CRAM test checks all eleven required SAM
+fields in order and compares auxiliary tags independently of their order.
 
 The [integration suite](../tests/bam.py) exercises all 31 subcommands
 and compares outputs with direct execution and expected fixture values.

@@ -23,16 +23,16 @@ Ordinary CI and dry runs use no registry credential.
 Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
 `export MODULE=kira/scg`, `export MODULE=kira/bt`,
-`export MODULE=kira/ls-aligner` or `export MODULE=kira/bam`. Use the corresponding values throughout
-steps 1 to 10 and run the matching smoke test for steps 11 and 12.
+`export MODULE=kira/ls-aligner` or `export MODULE=kira/bam`. Use the corresponding values
+throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
 | --- | --- | --- | --- |
-| kira/qc | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | `ghcr.io/aryaskov/kira-qc:0.5.0-1` | `publish kira/qc@0.1.0` |
-| kira/scg | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-scg:0.5.1-1` | `publish kira/scg@0.1.0` |
-| kira/bt | [kira-bio-tools 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | `ghcr.io/aryaskov/kira-bio-tools:0.12.0-1` | `publish kira/bt@0.1.0` |
-| kira/ls-aligner | [kira-ls-aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.0-1` | `publish kira/ls-aligner@0.1.0` |
-| kira/bam | [kira-bam 0.6.1](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1) | `ghcr.io/aryaskov/kira-bam:0.6.1-1` | `publish kira/bam@0.1.0` |
+| kira/qc | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-qc:0.5.1-1` | `publish kira/qc@0.1.1` |
+| kira/scg | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | `ghcr.io/aryaskov/kira-scg:0.5.2-1` | `publish kira/scg@0.1.1` |
+| kira/bt | [kira-bio-tools 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | `ghcr.io/aryaskov/kira-bio-tools:0.12.1-1` | `publish kira/bt@0.1.1` |
+| kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
+| kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam:0.6.3-1` | `publish kira/bam@0.2.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -45,15 +45,15 @@ executable with `kira-bt --version`.
 ## Release checklist for the selected module
 
 1. **Verify namespace ownership.** Confirm registry approval of `kira`,
-   the publisher's membership and availability of `kira/qc@0.1.0`.
-2. **Verify upstream.** Check the [release](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0),
+   the publisher's membership and availability of `kira/qc@0.1.1`.
+2. **Verify upstream.** Check the [release](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1),
    the crate SHA-256, VCS revision and `kira-qc --version` against the
    [audit](architecture.md). Review the code, lockfile and feature selection.
 3. **Build and verify.** Run `make container-build container-test`. Dispatch
    **Prepare KIRA container** with publication disabled. Require both
    architecture jobs to pass on the reviewed revision.
 4. **Publish the container only with authorization.** Confirm the candidate tag
-   `ghcr.io/aryaskov/kira-qc:0.5.0-1` and both architecture tags are unused.
+   `ghcr.io/aryaskov/kira-qc:0.5.1-1` and both architecture tags are unused.
    Dispatch the same workflow on the approved main revision with
    `publish=true`. Approve the protected job after both native tests.
    It pushes the tested images and creates the index. If publication
@@ -84,12 +84,12 @@ executable with `kira-bt --version`.
    CI on that revision. Confirm no required comparison was skipped.
 8. **Validate.** Run `nextflow module validate kira/qc`.
 9. **Dry run.** Run `nextflow module publish kira/qc -dry-run`. Dispatch
-   **Publish Nextflow module** with module `kira/qc`, version `0.1.0`
+   **Publish Nextflow module** with module `kira/qc`, version `0.1.1`
    and the default dry run. This validates the package locally without
    checking namespace rights or reserving a version.
 10. **Publish manually with authorization.** Dispatch on main with the same
     name and version, `dry_run=false`, the approved `sha256:` index digest
-    as `image_digest`, and exactly `publish kira/qc@0.1.0` as confirmation.
+    as `image_digest`, and exactly `publish kira/qc@0.1.1` as confirmation.
     Review the requested revision and approve the protected environment.
     The workflow reruns CI, checks the public tag and digest, validates
     both platforms, runs the image and revalidates before publication.
@@ -101,7 +101,7 @@ executable with `kira-bt --version`.
     project="$(mktemp -d)"
     cd "$project"
     cp "$sample" test.fq
-    nextflow module install kira/qc -version 0.1.0
+    nextflow module install kira/qc -version 0.1.1
     nextflow module list
     ```
 
@@ -136,7 +136,7 @@ confirm the expected five retained cells and the filtered matrix.
   project="$(mktemp -d)"
   cp -R "tests/fixtures/scg/tiny counts" "$project/counts"
   cd "$project"
-  nextflow module install kira/scg -version 0.1.0
+  nextflow module install kira/scg -version 0.1.1
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_SCG } from 'kira/scg'
@@ -156,7 +156,7 @@ assert path.with_name("filtered.h5ad").stat().st_size > 0'
 
 ## SOLID smoke test after publication
 
-Run from the checkout root with `kira-bt 0.12.0` on PATH. Check for
+Run from the checkout root with `kira-bt 0.12.1` on PATH. Check for
 integrity warnings and confirm the expected synthetic call and index.
 
 ```sh
@@ -165,7 +165,7 @@ integrity warnings and confirm the expected synthetic call and index.
   project="$(mktemp -d)"
   cp -R tests/fixtures/bt "$project/data"
   cd "$project"
-  nextflow module install kira/bt -version 0.1.0
+  nextflow module install kira/bt -version 0.1.1
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_BT } from 'kira/bt'
@@ -198,7 +198,7 @@ the known first mate placement. Review any integrity warnings.
   project="$(mktemp -d)"
   cp -R tests/fixtures/bt "$project/data"
   cd "$project"
-  nextflow module install kira/ls-aligner -version 0.1.0
+  nextflow module install kira/ls-aligner -version 0.1.1
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
@@ -229,7 +229,7 @@ the count includes both records of all three pairs.
   project="$(mktemp -d)"
   cp tests/fixtures/bam/pairs.sam "$project/"
   cd "$project"
-  nextflow module install kira/bam -version 0.1.0
+  nextflow module install kira/bam -version 0.2.0
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_BAM } from 'kira/bam'

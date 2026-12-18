@@ -6,11 +6,11 @@ workflow chooses where to run and publish tasks.
 
 | Module | Process | Module version | Executable | Minimum Nextflow | Status |
 | --- | --- | --- | --- | --- | --- |
-| [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.0 | [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0) | 26.10.8 | Local source, pending registry publication |
-| [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.0 | [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
-| [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.0 | [kira-bt 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0) | 26.10.8 | Local source, pending registry publication |
-| [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.0 | [kira_ls_aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0) | 26.10.8 | Local source, pending registry publication |
-| [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.1.0 | [kira-bam 0.6.1](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.1 | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.1 | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | 26.10.8 | Local source, pending registry publication |
+| [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.1 | [kira-bt 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
@@ -28,7 +28,7 @@ From the repository root with Nextflow 26.10.8, Java 25 and Rust 1.100.1
 available, install the executable once and run the single-sample example.
 
 ```sh
-cargo install kira-qc --version '=0.5.0' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
+cargo install kira-qc --version '=0.5.1' --locked --no-default-features --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/qc --example single -output-dir results/single
 ```
@@ -50,7 +50,7 @@ With the [native build dependencies](docs/installation.md) installed,
 run both commands independently on the same six-cell matrix.
 
 ```sh
-cargo install kira-scg --version '=0.5.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-scg --version '=0.5.2' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/scg --example both -output-dir results/scg
 ```
@@ -65,7 +65,7 @@ for matrix formats, layer selection and named channels.
 ### Read alignment and evaluation
 
 ```sh
-cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-ls-aligner --version '=0.10.1' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/ls-aligner -output-dir results/ls-aligner
 ```
@@ -80,7 +80,7 @@ formats, presets and optional files.
 ### BAM processing and coverage
 
 ```sh
-cargo install kira-bam --version '=0.6.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bam --version '=0.6.3' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/bam -output-dir results/bam
 ```
@@ -97,7 +97,7 @@ and index statistics. See [kira/bam](modules/kira/bam/README.md) for all
 ### SOLID and variant processing
 
 ```sh
-cargo install kira-bio-tools --version '=0.12.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bio-tools --version '=0.12.1' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/bt --example both -output-dir results/bt
 nextflow run examples/bt/jobs.nf -output-dir results/bt-jobs
@@ -147,11 +147,11 @@ or `'./modules/kira/bam'`
 in a root-level script.
 
 ```sh
-nextflow module install kira/qc -version 0.1.0
-nextflow module install kira/scg -version 0.1.0
-nextflow module install kira/bt -version 0.1.0
-nextflow module install kira/ls-aligner -version 0.1.0
-nextflow module install kira/bam -version 0.1.0
+nextflow module install kira/qc -version 0.1.1
+nextflow module install kira/scg -version 0.1.1
+nextflow module install kira/bt -version 0.1.1
+nextflow module install kira/ls-aligner -version 0.1.1
+nextflow module install kira/bam -version 0.2.0
 ```
 
 ```nextflow
@@ -193,9 +193,9 @@ Read the [architecture and audit](docs/architecture.md),
 and [release checklist](docs/publishing.md).
 
 Licensed under [Apache-2.0](LICENSE). The upstream executables
-[kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/LICENSE),
-[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/LICENSE),
-[kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.0/LICENSE) and
-[kira-bam](https://github.com/ARyaskov/kira-bam/blob/v0.6.1/LICENSE) use MIT.
+[kira-qc](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/LICENSE),
+[kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.2/LICENSE),
+[kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.1/LICENSE) and
+[kira-bam](https://github.com/ARyaskov/kira-bam/blob/v0.6.3/LICENSE) use MIT.
 See the [upstream license discrepancy](docs/architecture.md#solid-and-variant-processing)
 before redistributing `kira-bio-tools`.
