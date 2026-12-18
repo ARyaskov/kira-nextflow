@@ -37,6 +37,17 @@ require no registry credentials.
 | [KIRA_HIC](subworkflows/README.md#kira_hic) | SAM or BAM, chromosome sizes and resolutions | Deduplicated pairs, statistics and contact tables |
 | [KIRA_DATA_IMPORT](subworkflows/README.md#kira_data_import) | Locked dataset manager projects | Verified datasets, reads, references and annotations |
 
+Run one workflow with the [samplesheet launcher](examples/launcher/README.md).
+The [shared parameter schema](nextflow_schema.json) validates CLI arguments
+and JSON parameter files. Follow the [installation guide](docs/installation.md)
+for the required tools and the validation plugin.
+
+```sh
+nextflow run . --workflow alignment-qc --samplesheet examples/launcher/samplesheet.csv \
+  --reference tests/fixtures/bt/ref.fa --outdir results
+nextflow run . -params-file examples/launcher/hic.json
+```
+
 See the [channel contracts](subworkflows/README.md) and the
 [combined example](examples/subworkflows/main.nf). Run from the checkout
 after installing the seven required tools.

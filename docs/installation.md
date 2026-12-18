@@ -3,7 +3,11 @@
 Run commands from the repository root. Use Bash, Java 25 and
 [Nextflow 26.10.8](https://github.com/nextflow-io/nextflow/releases/tag/v26.10.8).
 The strict parser is the default. Remove any override selecting the legacy
-parser. No Seqera account or plugin is required for local work.
+parser. No Seqera account is required for local work. The repository
+configuration pins [nf-schema 3.1.0](https://github.com/nextflow-io/nf-schema/releases/tag/3.1.0)
+for [launcher](../examples/launcher/README.md) parameter validation. Cache
+the plugin once with network access before running offline checks. Individual
+modules included in another pipeline have no plugin dependency.
 
 On Apple Silicon with Homebrew OpenJDK 25, select its JDK for this shell.
 This also avoids an incompatible SDKMAN default such as Java 28.
@@ -28,6 +32,7 @@ mkdir -p .tools/bin
 )
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow -version
+nextflow plugin install nf-schema@3.1.0
 ```
 
 ## Local executable and tests

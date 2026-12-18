@@ -1,0 +1,7 @@
+{
+  "workflow": "hic",
+  "samplesheet": "examples/launcher/hic.csv",
+  "chrom_sizes": "tests/fixtures/pairs/chrom.sizes",
+  "resolutions": [100, 500],
+  "outdir": "results"
+}

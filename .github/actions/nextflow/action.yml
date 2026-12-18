@@ -20,3 +20,4 @@ runs:
         tar xzf nf-test.tgz nf-test nf-test.jar
         echo "$PWD" >> "$GITHUB_PATH"
         ./nextflow -version
+        ./nextflow plugin install nf-schema@3.1.0

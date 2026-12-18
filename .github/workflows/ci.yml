@@ -72,4 +72,4 @@ jobs:
       - name: Test compositions with the same binaries as the module checks
         run: |
           chmod +x .tools/bin/kira*
-          make test-subworkflows
+          make test-subworkflows test-launcher
