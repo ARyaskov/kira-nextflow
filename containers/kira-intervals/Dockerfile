@@ -1,11 +1,11 @@
 FROM rust:1.100.1-slim-trixie@sha256:996ea1f6b13cbc7c6af06cca5e109a178aadc9717bfcd58ca64240f9bbc15e7c AS builder
 WORKDIR /build
 ADD --checksum=sha256:793d87abc56fcc666641a597e0fc7f427904f2799fcd847ff7c8df1329464e8e https://static.crates.io/crates/kira-intervals/kira-intervals-0.1.0.crate intervals.crate
-RUN tar xzf intervals.crate && cargo install --locked --jobs 2 --path kira-intervals-0.1.0 --root /out
+RUN tar xzf intervals.crate && cargo install --locked --features alignment,bigwig --jobs 2 --path kira-intervals-0.1.0 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 LABEL org.opencontainers.image.title="kira-intervals" \
-      org.opencontainers.image.version="0.1.0-1" \
+      org.opencontainers.image.version="0.1.0-2" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-intervals/tree/338ec689803a2fe878cf93377e407467f570bebb6e4e9b18d0197e4baba2df1f"
 # Nextflow uses ps when collecting task statistics.

@@ -29,6 +29,8 @@ jobs:
           features=()
           if [[ "$MODULE" == kira/qc ]]; then
             features+=(--no-default-features)
+          elif [[ "$MODULE" == kira/intervals ]]; then
+            features+=(--features alignment,bigwig)
           fi
           cargo +1.100.1 install "$(make -s package-name)" --version "=$version" --locked "${features[@]}"
       - name: Check native formatting

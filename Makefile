@@ -1,4 +1,6 @@
 MODULE ?= kira/qc
+IMAGE_VARIANT :=
+IMAGE_BUILD := 1
 ifeq ($(MODULE),kira/qc)
 TOOL := kira-qc
 VERSION := 0.5.1
@@ -30,6 +32,8 @@ EXAMPLES := tests/bam.py --examples
 else ifeq ($(MODULE),kira/intervals)
 TOOL := kira-intervals
 VERSION := 0.1.0
+IMAGE_VARIANT := -full
+IMAGE_BUILD := 2
 INTEGRATION := tests/intervals.py
 EXAMPLES := tests/intervals.py --examples
 else
@@ -37,8 +41,8 @@ $(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner, 
 endif
 PACKAGE ?= $(TOOL)
 VERSION_NAME ?= $(TOOL)
-IMAGE := $(PACKAGE):$(VERSION)-local
-RELEASE_IMAGE := ghcr.io/aryaskov/$(PACKAGE):$(VERSION)-1
+IMAGE := $(PACKAGE):$(VERSION)$(IMAGE_VARIANT)-local
+RELEASE_IMAGE := ghcr.io/aryaskov/$(PACKAGE):$(VERSION)-$(IMAGE_BUILD)
 export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
