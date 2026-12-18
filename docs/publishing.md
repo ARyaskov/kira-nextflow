@@ -23,8 +23,8 @@ Ordinary CI and dry runs use no registry credential.
 Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
 `export MODULE=kira/scg`, `export MODULE=kira/bt`,
-`export MODULE=kira/ls-aligner`, `export MODULE=kira/bam` or
-`export MODULE=kira/intervals`. Use the corresponding values
+`export MODULE=kira/ls-aligner`, `export MODULE=kira/bam`,
+`export MODULE=kira/intervals` or `export MODULE=kira/pairs`. Use the corresponding values
 throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
@@ -35,6 +35,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
 | kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam:0.6.3-1` | `publish kira/bam@0.2.0` |
 | kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-2` | `publish kira/intervals@0.2.0` |
+| kira/pairs | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | `ghcr.io/aryaskov/kira-pairs:0.2.0-1` | `publish kira/pairs@0.1.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -276,6 +277,28 @@ NF
   test "$(head -n1 work/*/*/Signal.intervals/Signal.tsv | cut -f4)" = 4
   test "$(cut -f2 work/*/*/Calls.intervals/Calls.bed)" = 2
   test "$(cut -f4 work/*/*/Smoke.intervals/Smoke.tsv | paste -sd ',' -)" = '2,1,0'
+)
+```
+
+## Hi-C smoke test after publication
+
+Run from the repository root with `kira-pairs 0.2.0` on PATH.
+
+```sh
+(
+  set -eu
+  project=$(mktemp -d)
+  cp tests/fixtures/bam/pairs.sam tests/fixtures/pairs/chrom.sizes "$project/"
+  cd "$project"
+  nextflow module install kira/pairs -version 0.1.0
+  cat > main.nf <<'NF'
+include { KIRA_PAIRS } from 'kira/pairs'
+workflow {
+    KIRA_PAIRS(tuple([id: 'Smoke'], 'process', [file('pairs.sam'), file('chrom.sizes')], [resolution: 500, drop_sam: true]))
+}
+NF
+  nextflow run main.nf
+  test "$(gzip -dc work/*/*/Smoke.pairs-results/Smoke.500.contacts.tsv.gz | tr '\t' ',')" = '0,0,2'
 )
 ```
 

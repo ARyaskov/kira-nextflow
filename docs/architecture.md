@@ -221,3 +221,22 @@ strand-sensitive overlaps, sequence extraction and per-sample counts.
 The synthetic BigWig distinguishes missing bases from zero signal.
 Resume checks delete a KINT file, a BAM file and a JSON report from
 different tasks and verify selective recovery through channels and trace.
+
+## Hi-C contact processing
+
+The [published crate](https://static.crates.io/crates/kira-pairs/kira-pairs-0.2.0.crate)
+has SHA-256 `16707de858d9696822a4bd8ca3c15393ba80f86e9b4a7aa7e50682895424009a`
+and records [source 7d7b1fa](https://github.com/ARyaskov/kira-pairs/tree/7d7b1fa3d13a7b049103254c5d12450c3feb6302).
+The image checks the archive and uses the packaged lockfile.
+
+The [process](../modules/kira/pairs/main.nf) stages ordered paths in separate
+directories, supports generation without inputs, and keeps contact counts
+and bin coordinates in the requested resolution order. For `process` and
+`parse` the caller supplies name-grouped alignments and matching sizes.
+`kira/bam` can group reads with `collate`. The wrapper leaves deduplication
+to the Hi-C tool. It stores duplicates and unmapped pairs separately.
+
+The [integration suite](../tests/pairs.py) checks the command list against
+CLI help and compares decompressed products to direct invocations, excluding
+the command line in SAM provenance. It also checks the flipped coordinates
+and mapping qualities, merged totals and exact contact counts.

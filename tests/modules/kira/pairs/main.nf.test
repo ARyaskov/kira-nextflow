@@ -1,0 +1,48 @@
+nextflow_process {
+    name "kira/pairs"
+    script "modules/kira/pairs/main.nf"
+    process "KIRA_PAIRS"
+
+    test("Preserve sample keys for alignment processing and input-free generation") {
+        when {
+            process {
+                """
+                def reads = file("${projectDir}/tests/fixtures/bam/pairs.sam")
+                def chroms = file("${projectDir}/tests/fixtures/pairs/chrom.sizes")
+                input[0] = channel.of(
+                    tuple([id: 'Zeta', batch: 7], 'process', [reads, chroms], [json: true, resolution: [500, 100], drop_sam: true]),
+                    tuple([id: 'Alpha', batch: 8], 'generate', [], [records: 7, seed: 99])
+                )
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['results', 'primary', 'stats', 'duplicates', 'unmapped', 'rest', 'contacts', 'bins', 'version'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Zeta', batch: 7], [id: 'Alpha', batch: 8]].toSet()
+                rows.each { m, v ->
+                    if (channel == 'version') {
+                        assert v == 'kira-pairs 0.2.0'
+                    } else if (channel == 'results') {
+                        assert path(v).fileName.toString() == m.id + '.pairs-results'
+                    } else if (channel == 'primary') {
+                        assert path(v).fileName.toString() == m.id + '.pairs.gz'
+                        assert new java.util.zip.GZIPInputStream(path(v).newInputStream()).text.readLines().count { !it.startsWith('#') } == (m.id == 'Alpha' ? 7 : 2)
+                    } else if (channel in ['contacts', 'bins']) {
+                        def names = v.collect { path(it).fileName.toString() }
+                        assert names == (m.id == 'Alpha' ? [] : ["Zeta.500.${channel}.tsv.gz".toString(), "Zeta.100.${channel}.tsv.gz".toString()])
+                    } else if (m.id == 'Alpha' || channel == 'rest') {
+                        assert v == null
+                    } else if (channel == 'stats') {
+                        def stats = new groovy.json.JsonSlurper().parseText(path(v).text).no_filter
+                        assert [stats.total, stats.total_dups, stats.total_nodups] == [3, 1, 2]
+                    } else {
+                        assert new java.util.zip.GZIPInputStream(path(v).newInputStream()).text.readLines().count { !it.startsWith('#') } == (channel == 'duplicates' ? 1 : 0)
+                    }
+                }
+            }
+        }
+    }
+}

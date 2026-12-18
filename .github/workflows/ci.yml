@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals]
+        module: [kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs]
     env:
       MODULE: ${{ matrix.module }}
     steps:

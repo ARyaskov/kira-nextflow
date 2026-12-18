@@ -1,0 +1,76 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/pairs
+version: 0.1.0
+kind: Process
+description: Parse, filter, deduplicate and bin Hi-C contacts with kira-pairs 0.2.0.
+license: Apache-2.0
+keywords: [hic, pairs, contacts, deduplication, sam, bam]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-pairs:
+      description: Hi-C pairs processing and contact binning.
+      homepage: https://github.com/ARyaskov/kira-pairs
+      documentation: https://docs.rs/crate/kira-pairs/0.2.0
+      licence: [MIT]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata with a unique safe string id.
+    - name: mode
+      type: string
+      description: One of parse, process, sort, flip, dedup, stats, select, bin or generate.
+    - name: inputs
+      type: file
+      description: Ordered data and chromosome files, statistics to merge or an empty list for generate.
+    - name: options
+      type: map
+      description: Command settings, including the select condition or bin resolutions.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.pairs-results'
+      description: All products of this task.
+  - - *meta
+    - name: primary
+      type: file
+      description: Pairs, the stats report or the first requested contact table.
+  - - *meta
+    - name: stats
+      type: file
+      description: Statistics from parse, process, dedup or stats.
+  - - *meta
+    - name: duplicates
+      type: file
+      pattern: '*.dups.pairs.gz'
+      description: Duplicate pairs from process or dedup.
+  - - *meta
+    - name: unmapped
+      type: file
+      pattern: '*.unmapped.pairs.gz'
+      description: Pairs with an unmapped side from process or dedup.
+  - - *meta
+    - name: rest
+      type: file
+      pattern: '*.rest.pairs.gz'
+      description: Pairs rejected by select.
+  - - *meta
+    - name: contacts
+      type: file
+      pattern: '*.contacts.tsv.gz'
+      description: Contact count tables in requested resolution order.
+  - - *meta
+    - name: bins
+      type: file
+      pattern: '*.bins.tsv.gz'
+      description: Bin coordinate tables in requested resolution order.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira-pairs.

@@ -1,5 +1,12 @@
 # Changelog
 
+## kira/pairs 0.1.0 (unreleased)
+
+- Wrap all nine data commands from kira-pairs 0.2.0, including synthetic
+  generation, statistics merging and Hi-C processing at multiple resolutions.
+- Add a process-to-select example, CLI comparisons, cache recovery checks,
+  a dedicated image and registry validation.
+
 ## kira/intervals 0.2.0 (unreleased)
 
 - Enable `alignment` and `bigwig` in the locked kira-intervals 0.1.0 build.
