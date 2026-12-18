@@ -6,7 +6,7 @@ on:
         description: Registry module to build
         required: true
         type: choice
-        options: [kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam]
+        options: [kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals]
       publish:
         description: Push the tested images and release index to GHCR
         type: boolean
@@ -36,7 +36,7 @@ jobs:
           persist-credentials: false
       - id: image
         run: |
-          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg || "$MODULE" == kira/bt || "$MODULE" == kira/ls-aligner || "$MODULE" == kira/bam ]]
+          [[ "$MODULE" == kira/qc || "$MODULE" == kira/scg || "$MODULE" == kira/bt || "$MODULE" == kira/ls-aligner || "$MODULE" == kira/bam || "$MODULE" == kira/intervals ]]
           echo "package=$(make -s package-name)" >> "$GITHUB_OUTPUT"
           echo "local=$(make -s image-name)" >> "$GITHUB_OUTPUT"
           echo "image=$(make -s release-image)" >> "$GITHUB_OUTPUT"
