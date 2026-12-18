@@ -1,10 +1,10 @@
 $schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
 name: kira/intervals
-version: 0.1.0
+version: 0.2.0
 kind: Process
-description: Process genomic intervals, build KINT indexes and query regions with kira-intervals 0.1.0.
+description: Process intervals, alignments, indexed regions and BigWig signal with kira-intervals 0.1.0.
 license: Apache-2.0
-keywords: [intervals, bed, coverage, indexing, kint, fasta, annotation]
+keywords: [intervals, bed, coverage, indexing, kint, fasta, annotation, bam, bigwig, vcf]
 authors: [ARyaskov]
 maintainers: [ARyaskov]
 requires:
@@ -24,7 +24,7 @@ input:
       description: A supported kira-intervals subcommand.
     - name: inputs
       type: file
-      description: Ordered files for the selected mode, with A before B for joins.
+      description: Ordered data files and required indexes, including optional reference and FAI pairs.
     - name: options
       type: map
       description: Validated settings for this mode, including any required seed or query region.
@@ -40,7 +40,7 @@ output:
   - - *meta
     - name: primary
       type: file
-      description: KINT index, FASTA sequence file, BED projection or command text output.
+      description: KINT, FASTA, BED, BAM, SAM, VCF or tabular output.
   - - *meta
     - name: diagnostics
       type: file

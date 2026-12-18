@@ -2,9 +2,11 @@
 
 Run one [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0)
 command per task with Nextflow 26.10.8 or later. The module version is
-0.1.0 (Apache-2.0). Install the MIT-licensed executable on the worker PATH
-with `cargo install kira-intervals --version '=0.1.0' --locked` or assign a
-container to `KIRA_INTERVALS`.
+0.2.0 (Apache-2.0). Install the MIT-licensed executable on the worker PATH
+with `cargo install kira-intervals --version '=0.1.0' --locked --features alignment,bigwig` or assign a
+container to `KIRA_INTERVALS`. Reinstall with `--force` if the worker
+still has a default-only build. Both builds print the same version.
+The repository Docker profile selects `kira-intervals:0.1.0-full-local`.
 
 ## Example
 
@@ -79,6 +81,11 @@ An asterisk marks a required option. Column numbers start at one. Select
 | `validate` | intervals | `strict` for VCF |
 | `convert` | intervals | `split`, `ends` (first, second, both) for BEDPE |
 | `stats` | intervals | none |
+| `bedtobam` | BED, genome sizes | `mapq` (0 to 255), `bed12`, `uncompressed` |
+| `bamtobed` | SAM, BAM or CRAM | `bed12`, `split`, `split_deletions`, `cigar`, `reference` |
+| `multicov` | regions, one or more alignments | filtering and assignment options below |
+| `signal` | regions, BigWig | `sorted`, `split`, `moments` |
+| `fetch` | data, index, optional BED | `region`, `coordinates`, `header`, `project`, `variant_overlap`, `reference` |
 | `index` | intervals | `sorted`, `split`, `sectioned` |
 | `query` | KINT | `region`* (CONTIG:START-END), `bed`, `sectioned` |
 | `inspect` | KINT | `sectioned` |
@@ -96,18 +103,68 @@ first	count	chr1:3-5
 second	exists	chr2:1-4
 ```
 
-The module targets the default compressed-text build. It excludes `fetch`
-with external readers or indexed sidecars, `signal` with BigWig support and
-the optional alignment commands `bamtobed`, `bedtobam` and `multicov`.
-FASTA operations use sequential access. Stage uncompressed or supported
-compressed inputs with their original format extensions.
+## Alignment, signal and indexed inputs
+
+`bedtobam` creates BAM alignments from geometry. The BAM contains no read
+sequence or qualities. Do not use it as a source of read bases for CRAM
+encoding. Use `bed12: true` for spliced blocks. In `bamtobed`,
+`cigar: true` requires unsplit BED6 output. `split_deletions` also splits at
+deletions.
+
+`multicov` adds one column per alignment file in input order. Supply SAM,
+BAM or CRAM files without their indexes. Options include `mapq`, `fraction`
+(in (0, 1]), `reciprocal`, `strand`, `split`, `proper_pair`,
+`include_duplicates`, `include_qcfail`, `primary_only`, `exclude_secondary`,
+`exclude_supplementary` and `bedtools`. The following settings control
+assignment. The CLI validates policy combinations.
+
+| Option | Choices |
+| --- | --- |
+| `unit` | alignment, read, fragment |
+| `assignment` | all, none, fractional |
+| `multimapping` | all, none, fractional, loci |
+| `missing_nh` | include, exclude, error |
+| `missing_mapq`, `discordant` | include, exclude |
+| `fragment_scope` | contig, template |
+| `fragment_order` | arbitrary, queryname, natural, lexicographical, external, coordinate |
+
+`signal` returns recorded bases, weighted sum, mean over recorded bases
+and mean over the full span. Recorded zeros count toward coverage.
+`moments: true` adds minimum, maximum and population variance. Use
+`sorted: true` only for targets in contig and start order.
+
+`fetch` always uses the native reader. Pass the sidecar explicitly, even
+when it already sits next to the data. Supported pairs are BAM with BAI
+or CSI, CRAM with CRAI, BGZF VCF (`.vcf.gz`, `.vcf.bgz` or `.vcf.bgzf`)
+with TBI or CSI, and BCF with CSI. Use one `region` string with `coordinates`
+set to `bed` (zero-based half-open, default) or `hts` (one-based inclusive).
+For multiple regions omit `region` and pass a third file containing BED
+windows. Results use the union of those windows. SAM and VCF output
+includes a header by default. Set `header: false` for records only.
+For variants, `project: true` emits BED3 and accepts `variant_overlap`
+values `pos`, `record` (default) or `affected`.
+
+For reference-backed CRAM in `fetch`, `bamtobed` or `multicov`, set
+`reference: true` and append the uncompressed FASTA and its FAI after all
+other files. Keep the supplied indexes synchronized with their data.
+The process links staged files to fixed names inside the task directory.
+
+```nextflow
+KIRA_INTERVALS(tuple([id: 'Reads'], 'fetch',
+    [file('reads.cram'), file('reads.cram.crai'), file('ref.fa'), file('ref.fa.fai')],
+    [region: 'chr1:0-100', reference: true]))
+```
+
+FASTA sequence operations use sequential access. Select `signal` for
+BigWig summaries. External UCSC and HTS command adapters are outside
+this module's native fetch interface.
 
 ## Outputs and resources
 
 Each channel emits the original metadata paired with its value.
 
 - `results` contains the `<id>.intervals` directory for publication.
-- `primary` contains the KINT index, FASTA, BED projection or text product.
+- `primary` contains the KINT index, FASTA, BED, BAM, SAM, VCF or tabular product.
   Sort and record transforms retain recognized input format suffixes
   without compression. Reports use `.tsv`. An empty intersection or
   successful `validate` can produce a zero-byte file.

@@ -40,4 +40,24 @@ nextflow_process {
             }
         }
     }
+
+    test("Decode mate numbers, strand and CIGAR with alignment support") {
+        when {
+            process {
+                """
+                def sam = file("${projectDir}/tests/fixtures/bam/pairs.sam")
+                input[0] = tuple([id: 'Pairs'], 'bamtobed', [sam], [cigar: true])
+                """
+            }
+        }
+        then {
+            assert process.success
+            def bed = path(process.out.primary[0][1])
+            assert bed.fileName.toString() == 'Pairs.bed'
+            def records = bed.text.readLines()
+            assert records.size() == 6
+            assert records[0] == "chrTest\t100\t140\tbest/1\t60\t+\t40M"
+            assert records[1] == "chrTest\t180\t220\tbest/2\t60\t-\t40M"
+        }
+    }
 }
