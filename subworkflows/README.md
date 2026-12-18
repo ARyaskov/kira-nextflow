@@ -149,5 +149,6 @@ workflow {
 tests project-to-variant handoff, verifies input rejection and checks
 resume after removing one interval output. `make test-subworkflows-docker`
 runs import and Hi-C with the local BM, BAM and pairs images. To run the
-full example in Docker, build all seven images from the installation guide
-and add `-profile docker` to the example command.
+full example in Docker, run `make build-launcher-images` and add
+`-profile docker_local` to the example command. Use `make test-launcher-docker`
+to exercise each workflow through the [CSV launcher](../examples/launcher/README.md).

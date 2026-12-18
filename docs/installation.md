@@ -151,11 +151,28 @@ make test-ls-bam
 
 ## Containers
 
+Use `-profile docker_local` for development and offline runs with images you
+have already built. Build all seven launcher images or just those required
+for [your workflow](../examples/launcher/README.md). The other two modules,
+SCG and cluster, have separate images. The Docker launcher tests need
+Python 3.10 or later on the host and no native KIRA installation.
+
+```sh
+make build-launcher-images
+make test-launcher-docker
+```
+
+The `docker` profile selects candidate GHCR tags from the
+[release checklist](publishing.md). Until the images are published, use
+`docker_local`. The public profile requires access to GHCR for the first
+pull of each image. Run `make test-release` to check the manifest and both
+image mappings locally without pulling any images.
+
 Use Docker with BuildKit (including OrbStack on macOS). Share the checkout,
 temporary directory and work paths with the daemon. Build natively on each
 architecture. Each runtime has Bash, core utilities, procps and its tool. It
-defaults to UID 65534. The example Docker profile maps the invoking UID and
-GID for writable bind mounts. The build needs network access to fetch
+defaults to UID 65534. Both Docker profiles map the invoking UID
+and GID for writable bind mounts. The build needs network access to fetch
 pinned sources. The cluster example needs loopback access only. Remote dataset
 requests and provider checks in the dataset manager need network access.
 

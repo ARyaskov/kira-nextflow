@@ -1,6 +1,17 @@
 # Changelog
 
-## Local subworkflows (unreleased)
+## kira-nextflow 0.1.0 (unreleased)
+
+- Launch one of four workflows from the repository root with a validated
+  samplesheet, shared JSON parameter schema and per-sample result directories.
+  Import generates a portable samplesheet for subsequent read workflows.
+- Report the pipeline version in the manifest, help and run log. The nine
+  module versions remain independent of the pipeline version.
+- Use `-profile docker_local` for locally built images. The `docker` profile
+  now selects the release tags on GHCR. Native and Apptainer runs retain
+  their existing input and tool conventions.
+- Check both sets of image names against the build configuration and run
+  the launcher in CI with the same images tested by the module jobs.
 
 - Add variant analysis, alignment QC, Hi-C processing and verified data
   import as reusable DSL2 workflows with named outputs.

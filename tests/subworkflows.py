@@ -140,7 +140,7 @@ def probe(scenario, inputs, error=None, docker=False):
     Path("inputs.json").write_text(json.dumps(dict(scenario=scenario, projects=inputs)))
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", PROBE, "-params-file", "inputs.json"]
     if docker:
-        args.extend(["-profile", "docker"])
+        args.extend(["-profile", "docker_local"])
     output = run(*args, error=error)
     if error:
         print("Rejected", error, flush=True)

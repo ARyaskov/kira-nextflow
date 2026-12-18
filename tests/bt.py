@@ -287,7 +287,7 @@ def examples(docker):
     cmd = ["nextflow", "-C", ROOT / "nextflow.config", "run", ROOT / "examples/bt",
            "--example", "both", "-output-dir", "published"]
     if docker:
-        cmd += ["-profile", "docker", "-with-trace", "trace.tsv"]
+        cmd += ["-profile", "docker_local", "-with-trace", "trace.tsv"]
     output = run(*cmd)
     for sample, batch in [("Zeta", 7), ("Alpha", 9)]:
         assert f"{sample} (batch {batch}) used kira-bt 0.12.1" in output, output

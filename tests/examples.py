@@ -19,7 +19,7 @@ def example(mode, docker):
         command = ["nextflow", "-C", str(ROOT / "nextflow.config"), "run",
                    str(ROOT / "examples/qc"), "-output-dir", "results", "--example", mode]
         if docker:
-            command += ["-profile", "docker", "-with-trace", "trace.tsv"]
+            command += ["-profile", "docker_local", "-with-trace", "trace.tsv"]
         subprocess.run(command, cwd=directory, check=True)
         results = Path(directory) / "results"
         assert {p.name for p in results.iterdir()} == set(EXAMPLES[mode])

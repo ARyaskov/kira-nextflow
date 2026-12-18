@@ -3,6 +3,32 @@
 This is a maintainer procedure for a future authorized release. No KIRA
 namespace, public container or registry entry is assumed.
 
+## Pipeline v0.1.0
+
+The pipeline tag, module versions and container build numbers have
+independent release cycles. The launcher includes the module sources
+directly and can run before publication to the Nextflow module registry.
+
+1. Review the [BT license discrepancy](architecture.md#solid-and-variant-processing)
+   before distributing binaries, including CI artifacts. Keep the pipeline
+   version in `nextflow.config`, `tests/release.py` and the changelog in sync.
+2. From a clean checkout run `make test-release`, `make test-launcher`
+   and `make test-launcher-docker` with the pinned tools and local images.
+   Confirm hosted CI on the exact candidate revision. The module matrix
+   passes the tested binaries and local images to the launcher job.
+3. Follow the container steps below for QC, BT, LS aligner, BAM, intervals,
+   pairs and BM. Verify the public multi-platform digests, anonymous access
+   and version output. SCG and cluster are independent of the four workflows.
+4. On a clean Docker host with anonymous GHCR access run
+   `make test-launcher-release`. This uses `-profile docker` for all four
+   workflows. Local builds and `make test-release` alone cannot establish
+   that a public pull works.
+5. Update the availability notices, date the changelog and verify CI for
+   the final revision. After approval, tag that revision `v0.1.0` and
+   publish the GitHub release. From outside the checkout, repeat the
+   [remote run](../README.md#try-the-010-release-candidate) with local input
+   paths and verify the published results.
+
 ## Configure once
 
 Protect the GitHub environments `container-release` and `nextflow-registry`

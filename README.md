@@ -1,8 +1,46 @@
 # kira-nextflow
 
-Reusable Nextflow DSL2 modules for KIRA command-line tools. Each process
-stages files, checks its inputs and returns named outputs. The consuming
-workflow chooses where to run and publish tasks.
+Run variant analysis, alignment QC, Hi-C contact processing or verified
+dataset import from a CSV file. The launcher and four workflows ship
+together. The nine reusable DSL2 modules below have independent versions.
+
+## Try the 0.1.0 release candidate
+
+From the repository root, use [Nextflow 26.10.8, Java 25](docs/installation.md),
+Make and Docker. This example builds just the two images needed for the
+bundled Hi-C data. The first build and plugin installation need network access.
+
+```sh
+nextflow plugin install nf-schema@3.1.0
+nextflow run . --help
+make container-build MODULE=kira/bam
+make container-build MODULE=kira/pairs
+nextflow run . -profile docker_local -params-file examples/launcher/hic.json
+gzip -dc results/hic/Contacts/Contacts.pairs-results/Contacts.500.contacts.tsv.gz
+```
+
+Expect one tab-separated row with values `0`, `0` and `2`. Repeat the Nextflow
+run with `-resume` to reuse the cached tasks. See the
+[launcher guide](examples/launcher/README.md) for all four commands, sample
+sheets, required parameters and results.
+
+| Execution mode | Tools |
+| --- | --- |
+| No profile | Install the selected executables on the worker PATH. |
+| `-profile docker_local` | Use images built from the checkout. This replaces the previous local use of `-profile docker`. |
+| `-profile docker` | Pull versioned GHCR images once published. Public availability is pending. |
+| `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
+
+After the `v0.1.0` tag and public images are available, run from a directory
+containing your own [samplesheet](examples/launcher/samplesheet.csv) and
+reference. The launcher reads paths inside a CSV relative to the CSV file.
+
+```sh
+nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
+  --workflow alignment-qc --samplesheet samplesheet.csv --reference genome.fa --outdir results
+```
+
+## Module catalog
 
 | Module | Process | Module version | Executable | Minimum Nextflow | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -58,7 +96,7 @@ nextflow run examples/subworkflows -output-dir results/subworkflows
 make test-subworkflows
 ```
 
-## Quick start
+## Running individual modules
 
 ### FASTQ quality control
 
@@ -226,23 +264,23 @@ requires no host Rust installation. There is no public image prerequisite.
 
 ```sh
 make container-build
-nextflow run examples/qc -profile docker --example paired -output-dir results/docker
+nextflow run examples/qc -profile docker_local --example paired -output-dir results/docker
 make container-build MODULE=kira/scg
-nextflow run examples/scg -profile docker --example both -output-dir results/scg-docker
+nextflow run examples/scg -profile docker_local --example both -output-dir results/scg-docker
 make container-build MODULE=kira/bt
-nextflow run examples/bt -profile docker --example both -output-dir results/bt-docker
+nextflow run examples/bt -profile docker_local --example both -output-dir results/bt-docker
 make container-build MODULE=kira/ls-aligner
-nextflow run examples/ls-aligner -profile docker -output-dir results/ls-aligner-docker
+nextflow run examples/ls-aligner -profile docker_local -output-dir results/ls-aligner-docker
 make container-build MODULE=kira/bam
-nextflow run examples/bam -profile docker -output-dir results/bam-docker
+nextflow run examples/bam -profile docker_local -output-dir results/bam-docker
 make container-build MODULE=kira/intervals
-nextflow run examples/intervals -profile docker -output-dir results/intervals-docker
+nextflow run examples/intervals -profile docker_local -output-dir results/intervals-docker
 make container-build MODULE=kira/pairs
-nextflow run examples/pairs -profile docker -output-dir results/pairs-docker
+nextflow run examples/pairs -profile docker_local -output-dir results/pairs-docker
 make container-build MODULE=kira/bm
-nextflow run examples/bm -profile docker -output-dir results/bm-docker
+nextflow run examples/bm -profile docker_local -output-dir results/bm-docker
 make container-build MODULE=kira/cluster
-nextflow run examples/cluster -profile docker -output-dir results/cluster-docker
+nextflow run examples/cluster -profile docker_local -output-dir results/cluster-docker
 ```
 
 See [installation](docs/installation.md) for macOS, Linux, Apptainer and

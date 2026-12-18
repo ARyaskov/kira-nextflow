@@ -1,7 +1,12 @@
 # Run a KIRA workflow from a samplesheet
 
-Run from the checkout with [Nextflow and the selected tools](../../docs/installation.md)
-on PATH. The root [entry point](../../main.nf) runs one workflow per invocation.
+Run from the checkout with [Nextflow](../../docs/installation.md).
+The commands below use native tools on PATH. To run them with local
+containers, build the seven images once with `make build-launcher-images`
+and add `-profile docker_local` to each run. For a two-image example,
+see the [Hi-C quick start](../../README.md#try-the-010-release-candidate).
+
+The root [entry point](../../main.nf) runs one workflow per invocation.
 Use `nextflow run . --help` to list the parameters. These examples use synthetic
 files included in the checkout.
 
@@ -76,4 +81,5 @@ the complete import directory can move together.
 
 Use a fresh output directory for a different cohort. To resume a run, keep
 the work directory and Nextflow cache and repeat the command with `-resume`.
-Run `make test-launcher` to check all four modes with the seven native tools.
+Run `make test-launcher` with the seven native tools or
+`make test-launcher-docker` with their local images to check all four modes.

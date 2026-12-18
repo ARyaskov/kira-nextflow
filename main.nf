@@ -18,6 +18,7 @@ workflow {
 
     main:
     if (params.help.toString() == 'true') {
+        log.info("kira-nextflow ${workflow.manifest.version}")
         log.info(
             '''
 nextflow run . --workflow NAME [--samplesheet samplesheet.csv] [--outdir results]
@@ -42,7 +43,7 @@ Resolve CSV paths from the sheet directory and CLI paths from the launch directo
     def sheet = inputPath(launchDir, params.samplesheet, 'samplesheet', false)
     def rows = sampleRows(mode, sheet)
     def samples = channel.fromList(rows)
-    log.info("KIRA ${mode} | ${rows.size()} sample(s) | ${workflow.outputDir}/${mode}")
+    log.info("kira-nextflow ${workflow.manifest.version} | ${mode} | ${rows.size()} sample(s) | ${workflow.outputDir}/${mode}")
     def qc = channel.empty()
     def overlaps = channel.empty()
     def imported = channel.empty()

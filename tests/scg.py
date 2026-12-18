@@ -194,7 +194,7 @@ def examples(docker):
     command = ["nextflow", "-C", ROOT / "nextflow.config", "run", ROOT / "examples/scg",
                "--example", "both", "-output-dir", "published"]
     if docker:
-        command += ["-profile", "docker", "-with-trace", "trace.tsv"]
+        command += ["-profile", "docker_local", "-with-trace", "trace.tsv"]
     output = run(*command)
     assert "Screen (batch 8) used kira-scg 0.5.2" in output, output
     assert "Atlas (batch 7) used kira-scg 0.5.2" in output, output

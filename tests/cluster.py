@@ -210,7 +210,7 @@ def examples(docker):
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", ROOT / "examples/cluster",
             "-output-dir", "published", "-with-trace", "trace.tsv"]
     if docker:
-        args += ["-profile", "docker"]
+        args += ["-profile", "docker_local"]
     run(*args)
     root = Path("published/Demo.cluster")
     assert (root / "hits.tsv").read_text() == HITS

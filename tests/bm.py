@@ -278,7 +278,7 @@ def examples(docker):
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", ROOT / "examples/bm",
             "-output-dir", "published", "-with-trace", "trace.tsv"]
     if docker:
-        args += ["-profile", "docker"]
+        args += ["-profile", "docker_local"]
     log = run(*args)
     root = Path("published/Demo.bm")
     verification, = Path("published/verification").rglob("report.json")

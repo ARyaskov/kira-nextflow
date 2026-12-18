@@ -63,7 +63,7 @@ export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam test-launcher test-subworkflows test-subworkflows-docker container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam test-release test-launcher test-launcher-docker test-launcher-release build-launcher-images test-subworkflows test-subworkflows-docker container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
 	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs, kira/bm or kira/cluster' \
@@ -76,7 +76,11 @@ help:
 	  'test-ls-solid       Pass the aligner index to SOLID (requires both tools)' \
 	  'test-ls-bam         Process aligner output with kira-bam (requires both tools)' \
 	  'check               Run local checks including the registry dry run' \
-	  'test-launcher      Check the CSV and JSON entry point' \
+	  'test-release        Check manifest and image selections without pulling' \
+	  'build-launcher-images  Build the seven local workflow images' \
+	  'test-launcher       Check the CSV and JSON entry point' \
+	  'test-launcher-docker  Run all four workflows with local Docker images' \
+	  'test-launcher-release  Run all four workflows with GHCR images' \
 	  'test-subworkflows  Check all four multi-tool workflows' \
 	  'test-subworkflows-docker  Check import and Hi-C in Docker' \
 	  'container-build     Build the local image' \
@@ -121,8 +125,22 @@ test-ls-solid:
 test-ls-bam:
 	python3 tests/bam.py --aligner
 
+test-release:
+	python3 tests/release.py
+
+build-launcher-images:
+	@set -e; for module in qc bt ls-aligner bam intervals pairs bm; do \
+	  $(MAKE) container-build MODULE=kira/$$module; \
+	done
+
 test-launcher:
 	python3 tests/launcher.py
+
+test-launcher-docker:
+	python3 tests/launcher.py --profile docker_local
+
+test-launcher-release:
+	python3 tests/launcher.py --profile docker
 
 test-subworkflows:
 	python3 tests/subworkflows.py
@@ -140,6 +158,7 @@ container-test:
 check: lint validate test test-integration test-examples registry-dry-run
 
 check-all:
+	$(MAKE) test-release
 	$(MAKE) check MODULE=kira/qc
 	$(MAKE) check MODULE=kira/scg
 	$(MAKE) check MODULE=kira/bt

@@ -257,7 +257,7 @@ def examples(docker):
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", TRACKS,
             "-output-dir", "published", "-with-trace", "trace.tsv"]
     if docker:
-        args += ["-profile", "docker"]
+        args += ["-profile", "docker_local"]
     out = run(*args)
     assert "Counts (batch 7) used " + VERSION in out
     root = Path("published")

@@ -174,7 +174,7 @@ def examples(docker):
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", ROOT / "examples/pairs",
             "-output-dir", "published", "-with-trace", "trace.tsv"]
     if docker:
-        args += ["-profile", "docker"]
+        args += ["-profile", "docker_local"]
     assert "Demo.cis (batch 7) used " + VERSION in run(*args)
     root = Path("published/Demo.pairs-results")
     stats = json.loads((root / "Demo.stats.json").read_text())["no_filter"]

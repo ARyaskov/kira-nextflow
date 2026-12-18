@@ -1,11 +1,14 @@
-"""Exercise the root launcher with native tools from a separate launch directory."""
+"""Exercise the root launcher with native or containerized tools from a separate launch directory."""
+import argparse
 import csv
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 
+from release import VERSION, expected_images
 from subworkflows import DATA, ROOT, check_counts, check_hic, projects, read, run, text_gz
 
 REFERENCE = DATA / "bt/ref.fa"
@@ -13,8 +16,36 @@ EXAMPLES = ROOT / "examples/launcher"
 OUTPUT = Path("run results")
 
 
-def launch(*args, error=None):
-    log = run("nextflow", "run", ROOT, *args, error=error)
+# Nextflow reports aliases in the task name and original process names in the profile.
+PROCESS = {
+    "KIRA_QC": "KIRA_QC", "SOLID": "KIRA_BT", "COUNT": "KIRA_INTERVALS", "OVERLAPS": "KIRA_INTERVALS",
+    "INDEX": "KIRA_LS_ALIGNER", "ALIGN": "KIRA_LS_ALIGNER", "FLAGSTAT": "KIRA_BAM", "COVERAGE": "KIRA_BAM",
+    "COLLATE": "KIRA_BAM", "CONTACTS": "KIRA_PAIRS", "VERIFY": "KIRA_BM", "EXPORT": "KIRA_BM",
+}
+
+
+def check_containers(trace, images):
+    with open(trace) as stream:
+        tasks = list(csv.DictReader(stream, delimiter="\t"))
+    assert tasks, trace
+    for task in tasks:
+        alias = task["name"].split(" ")[0].split(":")[-1]
+        image = images[PROCESS[alias]]
+        script, = Path("work").glob(task["hash"] + "*/.command.run")
+        assert any("docker run " in line and image in line.split()
+                   for line in script.read_text().splitlines()), (task["name"], image)
+    print(f"Verified Docker images for {len(tasks)} tasks in {trace}", flush=True)
+
+
+def launch(*args, error=None, trace=None):
+    options = []
+    if profile:
+        options += ["-profile", profile]
+    if trace:
+        options += ["-with-trace", trace]
+    log = run("nextflow", "run", ROOT, *options, *args, error=error)
+    if profile and trace:
+        check_containers(trace, images)
     if error:
         assert "Submitted process" not in log, log
         print("Rejected before dispatch:", error, flush=True)
@@ -28,7 +59,7 @@ def import_and_call():
         writer.writeheader()
         for row in inputs:
             writer.writerow(dict(sample=row["id"], project=row["project"], batch=row["batch"]))
-    launch("--workflow", "data-import", "--samplesheet", "projects.csv", "--outdir", OUTPUT)
+    launch("--workflow", "data-import", "--samplesheet", "projects.csv", "--outdir", OUTPUT, trace="import.tsv")
     root = OUTPUT / "data-import"
     sheet = root / "samplesheet.csv"
     with sheet.open() as stream:
@@ -44,7 +75,7 @@ def import_and_call():
     root = root.rename("relocated import")
     launch("--workflow", "variant-analysis", "--samplesheet", root / sheet.name, "--outdir", OUTPUT,
            "--reference", root / "Zeta/Zeta.bm/project/.kira-bm/genome/Demo.fasta/ref.fna",
-           "--targets", DATA / "subworkflows/targets.bed")
+           "--targets", DATA / "subworkflows/targets.bed", trace="variants.tsv")
     for name, calls in [("Zeta.SRR123", 1), ("Alpha.SRR123", 0)]:
         folder = OUTPUT / "variant-analysis" / name
         assert read(folder / f"{name}.bt/report.json")["calling"]["variants"] == calls
@@ -66,10 +97,10 @@ def alignment():
         '\r\n"left, reads.fq",001,\r\n')
     for label in ("initial", "resume", "recover"):
         trace = label + ".tsv"
-        args = ["--workflow", "KIRA_ALIGNMENT_QC", "--reference", REFERENCE, "-with-trace", trace]
+        args = ["--workflow", "KIRA_ALIGNMENT_QC", "--reference", REFERENCE]
         if label != "initial":
             args.append("-resume")
-        launch(*args)
+        launch(*args, trace=trace)
         with open(trace) as stream:
             tasks = list(csv.DictReader(stream, delimiter="\t"))
         assert len(tasks) == 9 and sum(":INDEX " in t["name"] for t in tasks) == 1, tasks
@@ -82,8 +113,16 @@ def alignment():
         for name, count, bases in [("Zeta", 24, 385), ("001", 12, 205)]:
             sample = root / name
             bam = sample / f"{name}.ls/{name}.bam"
-            assert run("kira-bam", "view", "--count", bam).strip() == str(count)
             assert Path(str(bam) + ".bai").read_bytes().startswith(b"BAI\x01")
+            if profile:
+                # Read the published BAM on the host, including owner-only files.
+                with bam.open("rb") as stream:
+                    observed = subprocess.check_output(
+                        ["docker", "run", "--rm", "-i", "--network", "none", images["KIRA_BAM"],
+                         "kira-bam", "view", "--count", "-"], stdin=stream, text=True)
+            else:
+                observed = run("kira-bam", "view", "--count", bam)
+            assert observed.strip() == str(count), (name, observed)
             report = sample / f"{name}.bam-results"
             assert read(report / f"{name}.json")["QC-passed reads"]["mapped"] == count
             assert (report / f"{name}.tsv").read_text().splitlines()[1].split("\t")[3:5] == [str(count), str(bases)]
@@ -99,7 +138,7 @@ def contacts():
     args = dict(workflow="KIRA_HIC", chrom_sizes=str(DATA / "pairs/chrom.sizes"),
                 resolutions=[100, 500], samplesheet=str(EXAMPLES / "hic.csv"), outdir=str(OUTPUT))
     Path("params.json").write_text(json.dumps(args))
-    launch("-params-file", "params.json")
+    launch("-params-file", "params.json", trace="hic.tsv")
     folder = OUTPUT / "hic/Contacts/Contacts.pairs-results"
     check_hic(folder / "Contacts.stats.json", [3, 1, 2])
     assert text_gz(folder / "Contacts.100.contacts.tsv.gz") == "1\t2\t1\n3\t4\t1\n"
@@ -108,7 +147,8 @@ def contacts():
 
 
 def negatives():
-    assert "--workflow NAME" in launch("--help")
+    help_text = launch("--help")
+    assert "--workflow NAME" in help_text and f"kira-nextflow {VERSION}" in help_text
     launch("--workflow", "typo", error="--workflow (typo)")
     launch("--workflow", "alignment-qc", error="Missing required parameter(s): reference")
     launch("--workflow", "variant-analysis", "--reference", REFERENCE, error="Missing required parameter(s): targets")
@@ -133,11 +173,16 @@ def negatives():
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Checks require Python assertions")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", choices=["docker_local", "docker"])
+    profile = parser.parse_args().profile
+    images = expected_images(profile) if profile else {}
     os.environ.update(NXF_OFFLINE="true", NXF_ANSI_LOG="false")
     with tempfile.TemporaryDirectory(prefix="kira-launcher-") as tmp:
         os.chdir(tmp)
         import_and_call()
         alignment()
         contacts()
-        shutil.copyfile(DATA / "bt/left reads.fq", "read.fq")
-        negatives()
+        if not profile:
+            shutil.copyfile(DATA / "bt/left reads.fq", "read.fq")
+            negatives()

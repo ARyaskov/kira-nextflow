@@ -270,7 +270,7 @@ def examples(docker, aligner):
     target = EXAMPLE / "aligner.nf" if aligner else EXAMPLE
     args = ["nextflow", "-C", ROOT / "nextflow.config", "run", target, "-output-dir", "published"]
     if docker:
-        args += ["-profile", "docker", "-with-trace", "trace.tsv"]
+        args += ["-profile", "docker_local", "-with-trace", "trace.tsv"]
     output = run(*args)
     root = Path("published")
     if aligner:
