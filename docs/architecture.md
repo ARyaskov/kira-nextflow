@@ -240,3 +240,26 @@ The [integration suite](../tests/pairs.py) checks the command list against
 CLI help and compares decompressed products to direct invocations, excluding
 the command line in SAM provenance. It also checks the flipped coordinates
 and mapping qualities, merged totals and exact contact counts.
+
+## Dataset management
+
+The [published crate](https://static.crates.io/crates/kira-biodata-manager/kira-biodata-manager-0.4.0.crate)
+has SHA-256 `78c534394e2747bb4bcfb3e9b94e57acd312496750f3d58d23cb3bf66424cd8e`
+and records [source 47c66da](https://github.com/ARyaskov/kira-biodata-manager/tree/47c66da226d6c81c33ad04315f6e6ab753b65c9d).
+The [image](../containers/kira-biodata-manager/Dockerfile) verifies the
+archive and uses the packaged lockfile. Python and CA certificates come
+from the pinned Debian trixie snapshot.
+
+The manager resolves its project from the current directory. The process
+copies selected state into a private project before running the CLI.
+It rejects external metadata paths because prune uses resolved paths to
+remove files. It overrides the cache directory, link policy and settings
+directory to prevent writes to shared inputs. The copy costs disk space
+but keeps parallel tasks independent. Use the project output to propagate
+changes. Queries rebuild SQLite data because indexed paths are absolute
+and a project may have moved between tasks.
+
+The [example](../examples/bm/main.nf) keeps each exported CSV row with
+its originating project path. The [tests](../tests/bm.py) use synthetic
+data, compare direct CLI products, verify bundle restoration and test the
+doctor failure path with a closed local proxy.

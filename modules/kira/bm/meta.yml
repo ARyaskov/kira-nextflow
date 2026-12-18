@@ -1,0 +1,61 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/bm
+version: 0.1.0
+kind: Process
+description: Manage isolated datasets, verify locks and export workflow inputs with kira-bm 0.4.0.
+license: Apache-2.0
+keywords: [datasets, cache, manifest, samplesheet, fasta, fastq, metadata]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-biodata-manager:
+      description: Dataset management and workflow export through kira-bm.
+      homepage: https://github.com/ARyaskov/kira-biodata-manager
+      documentation: https://docs.rs/crate/kira-biodata-manager/0.4.0
+      licence: [MIT]
+  - python:
+      description: Python 3 standard library for isolated project snapshots.
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/3/
+      licence: [PSF-2.0]
+input:
+  - - name: meta
+      type: map
+      description: Sample or project metadata with a unique safe string id.
+    - name: mode
+      type: string
+      description: A top-level kira-bm command.
+    - name: inputs
+      type: file
+      description: Ordered project components, sequence files, structure or bundle.
+    - name: options
+      type: map
+      description: Command settings, optional file roles and nested action.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.bm'
+      description: Project snapshot and all requested products.
+  - - *meta
+    - name: project
+      type: directory
+      description: Private working copy with the project store, cache and settings when present.
+  - - *meta
+    - name: primary
+      type: file
+      description: Main file, 10x or bundle directory, instructions or command report.
+  - - *meta
+    - name: report
+      type: file
+      pattern: 'report.json'
+      description: CLI JSON output for all commands except tools.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira-bm.

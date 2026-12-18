@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "generator": "synthetic",
+  "entries": {
+    "srr:SRR123:fastq": {
+      "dataset_type": "srr",
+      "id": "SRR123",
+      "source": "sra",
+      "format": "fastq",
+      "kind": "directory",
+      "algorithm": "sha256",
+      "digest": "668ec8e04fa661b849f5edbb480bee02c44aacb2258be34ecd0720f5e46e31c0",
+      "resolved_path": ".kira-bm/srr/SRR123.fastq",
+      "recorded_at": "2026-01-01T00:00:00Z"
+    }
+  }
+}

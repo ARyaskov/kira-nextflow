@@ -1,0 +1,9 @@
+{
+  "dataset_type": "srr",
+  "id": "SRR123",
+  "source": "sra",
+  "format": "fastq",
+  "downloaded_at": "2026-01-01T00:00:00Z",
+  "tool": "synthetic",
+  "resolved_path": "srr/SRR123.fastq"
+}

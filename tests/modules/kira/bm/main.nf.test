@@ -1,0 +1,44 @@
+nextflow_process {
+    name "kira/bm"
+    script "modules/kira/bm/main.nf"
+    process "KIRA_BM"
+
+    test("Keep metadata and distinguish a verified project from a sequence") {
+        when {
+            process {
+                """
+                def data = file("${projectDir}/tests/fixtures/bm/project")
+                def reads = file("${projectDir}/tests/fixtures/bm/sequence.fa")
+                input[0] = channel.of(
+                    tuple([id: 'Zeta', batch: 7], 'verify', [data], [:]),
+                    tuple([id: 'Alpha', batch: 8], 'stats', [reads], [:])
+                )
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['results', 'project', 'primary', 'report', 'version'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Zeta', batch: 7], [id: 'Alpha', batch: 8]].toSet()
+                rows.each { m, v ->
+                    if (channel == 'version') {
+                        assert v == 'kira-bm 0.4.0'
+                    } else if (channel == 'results') {
+                        assert path(v).fileName.toString() == m.id + '.bm'
+                    } else if (channel == 'project') {
+                        assert path(v).resolve('kira-bm.lock').toFile().exists() == (m.id == 'Zeta')
+                    } else {
+                        def report = new groovy.json.JsonSlurper().parseText(path(v).text)
+                        if (m.id == 'Zeta') {
+                            assert [report.verified, report.missing, report.mismatched] == [1, 0, 0]
+                        } else {
+                            assert [report.records, report.total_bases, report.gc_percent] == [1, 16, 50]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

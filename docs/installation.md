@@ -97,6 +97,16 @@ cargo install kira-pairs --version '=0.2.0' --locked --jobs 2 --root "$PWD/.tool
 kira-pairs --version
 ```
 
+For `kira/bm` install the executable and provide Python 3.10 or later
+on every worker. The [module guide](../modules/kira/bm/README.md) describes
+the optional SRA Toolkit fallback and task-local project state. No external
+datasets are needed to run the example.
+
+```sh
+cargo install kira-biodata-manager --version '=0.4.0' --locked --jobs 2 --root "$PWD/.tools"
+kira-bm --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
 Keep the launcher and JAR together. When `htsfile` is already on PATH,
@@ -119,6 +129,7 @@ make check MODULE=kira/ls-aligner
 make check MODULE=kira/bam
 make check MODULE=kira/intervals
 make check MODULE=kira/pairs
+make check MODULE=kira/bm
 make test-ls-solid
 make test-ls-bam
 ```
@@ -141,6 +152,7 @@ make container-build container-test MODULE=kira/ls-aligner
 make container-build container-test MODULE=kira/bam
 make container-build container-test MODULE=kira/intervals
 make container-build container-test MODULE=kira/pairs
+make container-build container-test MODULE=kira/bm
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -170,6 +182,9 @@ nextflow run examples/intervals -profile apptainer -output-dir results/intervals
 export KIRA_PAIRS_SIF="$PWD/kira-pairs-0.2.0.sif"
 apptainer build "$KIRA_PAIRS_SIF" docker-daemon://kira-pairs:0.2.0-local
 nextflow run examples/pairs -profile apptainer -output-dir results/pairs-apptainer
+export KIRA_BM_SIF="$PWD/kira-biodata-manager-0.4.0.sif"
+apptainer build "$KIRA_BM_SIF" docker-daemon://kira-biodata-manager:0.4.0-local
+nextflow run examples/bm -profile apptainer -output-dir results/bm-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible

@@ -1,5 +1,13 @@
 # Changelog
 
+## kira/bm 0.1.0 (unreleased)
+
+- Support all 21 commands of kira-biodata-manager 0.4.0, including
+  both bundle operations, mirror settings and eight export targets.
+- Stage project, cache and settings snapshots privately for each task.
+- Verify a synthetic project and consume its Nextflow samplesheet in the
+  example. Add CLI comparisons, a worker image and registry validation.
+
 ## kira/pairs 0.1.0 (unreleased)
 
 - Wrap all nine data commands from kira-pairs 0.2.0, including synthetic
