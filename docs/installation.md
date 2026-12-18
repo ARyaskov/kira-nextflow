@@ -162,11 +162,17 @@ make build-launcher-images
 make test-launcher-docker
 ```
 
-The `docker` profile selects candidate GHCR tags from the
-[release checklist](publishing.md). Until the images are published, use
-`docker_local`. The public profile requires access to GHCR for the first
-pull of each image. Run `make test-release` to check the manifest and both
-image mappings locally without pulling any images.
+The `docker` profile selects versioned GHCR tags. The
+[public QC image](../modules/kira/qc/README.md#public-docker-image) supports
+Linux AMD64 and ARM64. Run the paired example from the checkout root without
+a registry login or a local build.
+
+```sh
+nextflow run examples/qc -profile docker --example paired -output-dir results/qc-public
+```
+
+Use `docker_local` for workflows that still need unpublished images.
+Run `make test-release` to check both image mappings without pulling images.
 
 Use Docker with BuildKit (including OrbStack on macOS). Share the checkout,
 temporary directory and work paths with the daemon. Build natively on each

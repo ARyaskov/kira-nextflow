@@ -65,6 +65,11 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/bm | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | `ghcr.io/aryaskov/kira-biodata-manager:0.4.0-1` | `publish kira/bm@0.1.0` |
 | kira/cluster | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | `ghcr.io/aryaskov/kira-cluster:0.3.0-1` | `publish kira/cluster@0.1.0` |
 
+The [QC image](../modules/kira/qc/README.md#public-docker-image) is public.
+The tag `0.5.1-1` and both architecture tags are already in use. For the
+first QC module release, verify the existing image in step 5 and skip
+the container upload. Use a new build number for any replacement image.
+
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
 separately.

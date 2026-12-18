@@ -5,6 +5,22 @@ once per sample. It requires Nextflow 26.10.8 or later, Bash and that exact
 executable on the worker PATH. The module is prepared for the registry.
 It has no default container or external scripts.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-qc-nextflow)
+provides `kira-qc 0.5.1` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-qc-nextflow:0.5.1-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config` and run
+with Docker enabled.
+
+```groovy
+process {
+    withName: KIRA_QC {
+        container = 'ghcr.io/aryaskov/kira-qc-nextflow@sha256:d8f541203672134382fcbd5468cb79b700fe9989f7cb80017dd60d79ba5ed586'
+    }
+}
+```
+
 ## Call the process
 
 From a project with this source directory, run the following as `main.nf`
