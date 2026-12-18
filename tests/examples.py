@@ -29,13 +29,13 @@ def example(mode, docker):
             assert len(reports) == len(lengths)
             for path, length in zip(reports, lengths):
                 report = json.loads(path.read_text())
-                assert report["version"] == "0.5.0"
+                assert report["version"] == "0.5.1"
                 assert report["basic_statistics"]["total_bases"] == length
                 assert path.parent.name == report["sample_name"] + "_fastqc"
             assert sum(p.is_file() for p in folder.rglob("*")) == (6 if len(lengths) == 1 else 13)
         if docker:
             script, = Path(directory).glob("work/*/*/.command.run")
-            assert "docker run" in script.read_text() and "kira-qc:0.5.0-local" in script.read_text()
+            assert "docker run" in script.read_text() and "kira-qc:0.5.1-local" in script.read_text()
             assert "COMPLETED" in (Path(directory) / "trace.tsv").read_text()
 
 

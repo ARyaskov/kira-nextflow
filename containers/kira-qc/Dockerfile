@@ -1,13 +1,13 @@
 FROM rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS builder
 WORKDIR /build
-ADD --checksum=sha256:58e8ac0b978f42b5ff74cea798c47509dd0b39b58126d304560542931e6fe444 https://static.crates.io/crates/kira-qc/kira-qc-0.5.0.crate qc.crate
-RUN tar xzf qc.crate && cargo install --locked --no-default-features --jobs 2 --path kira-qc-0.5.0 --root /out
+ADD --checksum=sha256:e1d0988f1f730d0f37bf52bba344972f76f939c9fa07664df7832f922e301a4e https://static.crates.io/crates/kira-qc/kira-qc-0.5.1.crate qc.crate
+RUN tar xzf qc.crate && cargo install --locked --no-default-features --jobs 2 --path kira-qc-0.5.1 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 LABEL org.opencontainers.image.title="kira-qc" \
-      org.opencontainers.image.version="0.5.0-1" \
+      org.opencontainers.image.version="0.5.1-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
-      org.opencontainers.image.url="https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.0" \
+      org.opencontainers.image.url="https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1" \
       org.opencontainers.image.licenses="MIT"
 # Nextflow uses ps when collecting task statistics.
 RUN printf '%s\n' 'deb http://snapshot.debian.org/archive/debian/20261215T000000Z/ trixie main' > /etc/apt/sources.list \
@@ -17,7 +17,7 @@ RUN printf '%s\n' 'deb http://snapshot.debian.org/archive/debian/20261215T000000
         procps=2:4.0.4-9 libproc2-0=2:4.0.4-9 libncursesw6=6.5+20250216-2 \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /out/bin/kira-qc /usr/local/bin/
-COPY --from=builder /build/kira-qc-0.5.0/LICENSE /usr/share/doc/kira-qc/copyright
+COPY --from=builder /build/kira-qc-0.5.1/LICENSE /usr/share/doc/kira-qc/copyright
 USER 65534:65534
-RUN bash -c 'test "$(kira-qc --version)" = "kira-qc 0.5.0"'
+RUN bash -c 'test "$(kira-qc --version)" = "kira-qc 0.5.1"'
 CMD ["kira-qc", "--help"]

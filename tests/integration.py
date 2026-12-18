@@ -60,7 +60,7 @@ def compare(sample, flags, inputs):
                 assert archive.read(member) == (task / member).read_bytes(), member
         report = json.loads((task / stem / "kira_qc.json").read_text())
         assert report["sample_name"] == stem.removesuffix("_fastqc")
-        assert report["version"] == "0.5.0" and report["schema_version"] == "1.0"
+        assert report["version"] == "0.5.1" and report["schema_version"] == "1.0"
         assert report["analysis"]["memory_limit_mib"] == 960
         assert report["basic_statistics"]["total_bases"] == (5 if stem.endswith("_R2_fastqc") else 4)
     if multiple:
@@ -88,21 +88,25 @@ def workflow(label, cached):
     assert len(rows) == len(CASES), rows
     for sample, (batch, flags, _) in CASES.items():
         assert statuses[f"KIRA_QC ({sample})"] == ("CACHED" if sample in cached else "COMPLETED"), rows
-        assert f"VERSION {sample} {batch} kira-qc 0.5.0" in output, output
+        assert f"VERSION {sample} {batch} kira-qc 0.5.1" in output, output
         assert f"JSON {sample} {batch} {2 if flags else 1}" in output, output
         assert f"PAIR {sample} {str(bool(flags)).lower()}" in output, output
     print(f"{label}: {len(cached)} cached tasks", flush=True)
 
 
 def check():
-    assert run("kira-qc", "--version").strip() == "kira-qc 0.5.0"
+    assert run("kira-qc", "--version").strip() == "kira-qc 0.5.1"
     shutil.copytree(ROOT / "modules/kira/qc", "modules/kira/qc", ignore=shutil.ignore_patterns(".module-info"))
     PROBE.parent.mkdir(parents=True)
     shutil.copyfile(ROOT / PROBE, PROBE)
     shutil.copytree(ROOT / "tests/fixtures", ".", dirs_exist_ok=True)
     data = Path(FIRST).read_bytes()
     Path("reads.fq.gz").write_bytes(gzip.compress(data, mtime=0))
-    blocked = bgzf(data) + bgzf(b"")
+    # A generic empty gzip block can have a different XFL or OS byte.
+    eof = bytes.fromhex("1f8b08040000000000ff0600424302001b0003000000000000000000")
+    body = bgzf(data)
+    Path("truncated.bgzf").write_bytes(body)
+    blocked = body + eof
     assert gzip.decompress(blocked) == data
     Path("reads.bgzf").write_bytes(blocked)
     Path("nextflow.config").write_text("""process {
@@ -122,6 +126,7 @@ executor.queueSize = 2
     workflow("mate-recovery", set(CASES) - {"Alpha"})
     for scenario, message in {
         "missing": "absent.fq",
+        "truncated": "BgzfMissingEofMarker",
         "unsafe": "safe sample identifier",
         "unknown": "Expected single, paired or interleaved",
         "double": "Expected 1 input file",

@@ -1,7 +1,7 @@
 MODULE ?= kira/qc
 ifeq ($(MODULE),kira/qc)
 TOOL := kira-qc
-VERSION := 0.5.0
+VERSION := 0.5.1
 INTEGRATION := tests/integration.py
 EXAMPLES := tests/examples.py
 else ifeq ($(MODULE),kira/scg)

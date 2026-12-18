@@ -16,6 +16,9 @@ workflow {
     if (params.scenario == 'missing') {
         cases = [tuple(test, 'single', [file('absent.fq')])]
     }
+    else if (params.scenario == 'truncated') {
+        cases = [tuple(test, 'single', [file('truncated.bgzf')])]
+    }
     else if (params.scenario == 'unsafe') {
         cases = [tuple([id: '../bad'], 'single', [a])]
     }

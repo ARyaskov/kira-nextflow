@@ -1,6 +1,6 @@
-# kira/qc 0.1.0
+# kira/qc 0.1.1
 
-`KIRA_QC` runs [kira-qc 0.5.0](https://github.com/ARyaskov/kira-qc/tree/v0.5.0)
+`KIRA_QC` runs [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/tree/v0.5.1)
 once per sample. It requires Nextflow 26.10.8 or later, Bash and that exact
 executable on the worker PATH. The module is prepared for the registry.
 It has no default container or external scripts.
@@ -43,9 +43,11 @@ including on case-insensitive filesystems. The caller owns cross-task uniqueness
 | paired | R1, R2 | ID_R1_fastqc, ID_R2_fastqc |
 | interleaved | One FASTQ alternating R1 and R2 | ID_R1_fastqc, ID_R2_fastqc |
 
-Plain FASTQ, gzip and BGZF are supported. Use separate tuples for independent
-files. Input order determines mate order. The tool checks fragment identifiers
-and marked mate numbers. It cannot infer the order of identical unmarked IDs.
+Plain FASTQ, gzip and BGZF are supported. BGZF files must end with the
+canonical 28-byte EOF marker. A missing marker causes the task to fail.
+Use separate tuples for independent files. Input order determines mate order.
+The tool checks fragment identifiers and marked mate numbers. It cannot
+infer the order of identical unmarked IDs.
 This wrapper keeps short-read mode, automatic quality encoding and the default
 upstream QC settings. It does not expose stdin, arbitrary flags or LaTeX export.
 
@@ -60,11 +62,11 @@ collection order. The directory hierarchy is relative to the task.
 | data | `<stem>/fastqc_data.txt` |
 | summary | `<stem>/summary.txt` |
 | report_html | `<stem>/fastqc_report.html` |
-| json | `<stem>/kira_qc.json` ([schema 1.0](https://github.com/ARyaskov/kira-qc/blob/v0.5.0/docs/json-report.md)) |
+| json | `<stem>/kira_qc.json` ([schema 1.0](https://github.com/ARyaskov/kira-qc/blob/v0.5.1/docs/json-report.md)) |
 | html | `<stem>.html` |
 | zip | `<stem>.zip` containing the four extracted files |
 | paired_summary | One `<ID>_paired_summary.tsv` path for either mate layout, null for single |
-| version | Captured `kira-qc --version` line, `kira-qc 0.5.0` |
+| version | Captured `kira-qc --version` line, `kira-qc 0.5.1` |
 
 ## Resources and execution
 

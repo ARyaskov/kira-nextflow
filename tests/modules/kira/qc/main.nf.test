@@ -14,7 +14,7 @@ nextflow_process {
         then {
             assert process.success
             def meta = [id: 'Unit', batch: 42]
-            assert process.out.version == [[meta, 'kira-qc 0.5.0']]
+            assert process.out.version == [[meta, 'kira-qc 0.5.1']]
             assert process.out.paired_summary == [[meta, null]]
             def names = [data: 'fastqc_data.txt', summary: 'summary.txt', report_html: 'fastqc_report.html',
                          json: 'kira_qc.json', html: 'Unit_fastqc.html', zip: 'Unit_fastqc.zip']

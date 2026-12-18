@@ -75,7 +75,7 @@ process KIRA_QC {
     set -e
     QC_VERSION=\$(kira-qc --version)
     export QC_VERSION
-    [[ "\$QC_VERSION" == 'kira-qc 0.5.0' ]] || { echo 'Expected kira-qc 0.5.0' >&2; exit 1; }
+    [[ "\$QC_VERSION" == 'kira-qc 0.5.1' ]] || { echo 'Expected kira-qc 0.5.1' >&2; exit 1; }
     shopt -s dotglob failglob
     export TMPDIR="\$PWD"
     kira-qc ${flag} --threads ${task.cpus} --memory-limit ${budget} --sample-name ${id} --json -o . input1/* ${second}
