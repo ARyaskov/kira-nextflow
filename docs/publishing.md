@@ -12,6 +12,13 @@ bundle SHA-256 is `cdc742cfa3bcd8ddf616b5ae95b8ef11e8f7be751fa7d06b2e703b2ebf33c
 A clean installation passed both `analyze` and `qc` with the native binary
 and the public Docker image. Use a new module version for future changes.
 
+[kira/bt 0.1.2](https://registry.nextflow.io/modules/kira/bt@0.1.2)
+was published from the local Nextflow CLI on 2026-12-18. The registry
+bundle SHA-256 is `b9690da43dd5a8d1335539422eb715cc15bb829f3a87e74ae551945aebd0417b`.
+A clean installation passed the single-end and paired-end SOLID examples
+with the native binary and the public Docker image. Use a new module
+version for future changes.
+
 ## Pipeline v0.1.0
 
 The pipeline tag, module versions and container build numbers have
@@ -74,8 +81,9 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/bm | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | `ghcr.io/aryaskov/kira-biodata-manager:0.4.0-1` | `publish kira/bm@0.1.0` |
 | kira/cluster | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | `ghcr.io/aryaskov/kira-cluster:0.3.0-1` | `publish kira/cluster@0.1.0` |
 
-The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`)
-and [SCG image](../modules/kira/scg/README.md#public-docker-image) (`0.5.2-1`)
+The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`),
+[SCG image](../modules/kira/scg/README.md#public-docker-image) (`0.5.2-1`)
+and [BT image](../modules/kira/bt/README.md#public-docker-image) (`0.12.2-1`)
 are public. Their release and architecture tags are already in use.
 When reusing the same image, skip the container upload and verify it
 in step 5. Use a new build number for any replacement image.

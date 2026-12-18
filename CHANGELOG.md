@@ -75,7 +75,7 @@
   CRAM output, optional coordinate sorting, duplicate marking and BAI.
 - Add a CPU image, alignment tests and an example passing an index to SOLID.
 
-## kira/bt 0.1.2 (unreleased)
+## [kira/bt 0.1.2](https://registry.nextflow.io/modules/kira/bt@0.1.2) (2026-12-18)
 
 - Add SOLID from single or paired FASTQ, explicit calling, indexed output,
   provenance reports and finite alignment and coordinate jobs.
