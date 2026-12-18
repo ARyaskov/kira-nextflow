@@ -197,6 +197,11 @@ The [image](../containers/kira-intervals/Dockerfile) checks the archive
 before installing the default compression support plus `alignment` and
 `bigwig` with Rust 1.100.1. The separate local image tag and SIF filename
 avoid resolving a default-only build with the same upstream version.
+The local release used the same [Rust 1.100.1 builder](https://hub.docker.com/_/rust)
+(`sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578`)
+as [BAM](../containers/kira-bam/Dockerfile). The Docker host had too little
+space for a second compiler layer. BuildKit keeps the Cargo registry
+and intermediate compilation files in a temporary memory mount.
 
 The native fetch reader discovers sidecars adjacent to its input. The
 module declares all files as inputs so changing an index invalidates the

@@ -227,7 +227,7 @@ export KIRA_BAM_SIF="$PWD/kira-bam-0.6.3.sif"
 apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam-nextflow:0.6.3-local
 nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
 export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0-full.sif"
-apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals:0.1.0-full-local
+apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals-nextflow:0.1.0-full-local
 nextflow run examples/intervals -profile apptainer -output-dir results/intervals-apptainer
 export KIRA_PAIRS_SIF="$PWD/kira-pairs-0.2.0.sif"
 apptainer build "$KIRA_PAIRS_SIF" docker-daemon://kira-pairs:0.2.0-local

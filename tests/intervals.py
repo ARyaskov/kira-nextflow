@@ -282,7 +282,7 @@ def examples(docker):
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == 8
-        assert all("docker run" in s and "kira-intervals:0.1.0-full-local" in s for s in scripts)
+        assert all("docker run" in s and "kira-intervals-nextflow:0.1.0-full-local" in s for s in scripts)
     print("Verified KINT, alignment, fetch and BigWig workflows", "in Docker" if docker else "locally")
 
 

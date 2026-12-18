@@ -36,6 +36,7 @@ INTEGRATION := tests/bam.py
 EXAMPLES := tests/bam.py --examples
 else ifeq ($(MODULE),kira/intervals)
 TOOL := kira-intervals
+IMAGE_REPOSITORY := kira-intervals-nextflow
 VERSION := 0.1.0
 IMAGE_VARIANT := -full
 IMAGE_BUILD := 2

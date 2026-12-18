@@ -6,7 +6,7 @@ command per task with Nextflow 26.10.8 or later. The module version is
 with `cargo install kira-intervals --version '=0.1.0' --locked --features alignment,bigwig` or assign a
 container to `KIRA_INTERVALS`. Reinstall with `--force` if the worker
 still has a default-only build. Both builds print the same version.
-The repository Docker profile selects `kira-intervals:0.1.0-full-local`.
+The repository `docker_local` profile selects `kira-intervals-nextflow:0.1.0-full-local`.
 
 ## Example
 
