@@ -67,7 +67,7 @@
 - Add synthetic alignment tests, cache recovery checks, a dedicated image
   and module selection in Make and CI.
 
-## kira/ls-aligner 0.1.1 (unreleased)
+## [kira/ls-aligner 0.1.1](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1) (2026-12-18)
 
 - Wrap kira-ls-aligner 0.10.1 for reference indexing, read alignment,
   SAM evaluation, MAPQ profiles and the tuning table.
