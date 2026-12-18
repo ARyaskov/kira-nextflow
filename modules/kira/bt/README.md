@@ -1,4 +1,4 @@
-# kira/bt
+# kira/bt 0.1.2
 
 `KIRA_BT` runs [kira-bt 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2)
 from the `kira-bio-tools` package. Use Nextflow 26.10.8 or later and make
@@ -7,9 +7,31 @@ the executable available on the worker PATH. The process checks its version.
 The [Apache-2.0 license](https://github.com/ARyaskov/kira-bio-tools/blob/16bcefa09e1c60bf8bb0700eba509f125666ec97/LICENSE)
 and third-party notices ship in the image under `/usr/share/doc/kira-bio-tools/`.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-bio-tools-nextflow)
+provides `kira-bt 0.12.2` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-bio-tools-nextflow:0.12.2-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_BT {
+        container = 'ghcr.io/aryaskov/kira-bio-tools-nextflow@sha256:08704abf6e68ee927f70edbfac8a00418800e7a0cee9941b01e8f6f930d32651'
+    }
+}
+```
+
 ## SOLID from FASTQ
 
-Run this example from a script at the checkout root with the bundled
+For a registry installation, run `nextflow module install kira/bt -version 0.1.2`
+and use `include { KIRA_BT } from 'kira/bt'`. Supply your own FASTA and FASTQ
+paths in place of the test data.
+
+Run the following example from a script at the checkout root with the bundled
 synthetic data. The paired reads produce one C to G call at chrTest:501.
 
 ```nextflow

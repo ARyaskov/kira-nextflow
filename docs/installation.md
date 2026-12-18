@@ -163,14 +163,16 @@ make test-launcher-docker
 ```
 
 The `docker` profile selects versioned GHCR tags. The
-[QC image](../modules/kira/qc/README.md#public-docker-image) and the
-[SCG image](../modules/kira/scg/README.md#public-docker-image) support
-Linux AMD64 and ARM64. Run either example from the checkout root without
+[QC](../modules/kira/qc/README.md#public-docker-image),
+[SCG](../modules/kira/scg/README.md#public-docker-image) and
+[BT](../modules/kira/bt/README.md#public-docker-image) images support
+Linux AMD64 and ARM64. Run any example below from the checkout root without
 a registry login or a local build.
 
 ```sh
 nextflow run examples/qc -profile docker --example paired -output-dir results/qc-public
 nextflow run examples/scg -profile docker --example both -output-dir results/scg-public
+nextflow run examples/bt -profile docker --example both -output-dir results/bt-public
 ```
 
 Use `docker_local` for workflows that still need unpublished images.

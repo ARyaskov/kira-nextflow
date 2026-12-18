@@ -28,7 +28,7 @@ sheets, required parameters and results.
 | --- | --- |
 | No profile | Install the selected executables on the worker PATH. |
 | `-profile docker_local` | Use images built from the checkout. This replaces the previous local use of `-profile docker`. |
-| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image) and [SCG](modules/kira/scg/README.md#public-docker-image) images. The full workflows still need other images. |
+| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image) and [BT](modules/kira/bt/README.md#public-docker-image) images. The full workflows still need other images. |
 | `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
 
 After the `v0.1.0` tag and public images are available, run from a directory
