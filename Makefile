@@ -27,8 +27,13 @@ TOOL := kira-bam
 VERSION := 0.6.3
 INTEGRATION := tests/bam.py
 EXAMPLES := tests/bam.py --examples
+else ifeq ($(MODULE),kira/intervals)
+TOOL := kira-intervals
+VERSION := 0.1.0
+INTEGRATION := tests/intervals.py
+EXAMPLES := tests/intervals.py --examples
 else
-$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner or kira/bam)
+$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam or kira/intervals)
 endif
 PACKAGE ?= $(TOOL)
 VERSION_NAME ?= $(TOOL)
@@ -41,7 +46,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 .PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
-	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner or kira/bam' \
+	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam or kira/intervals' \
 	  'doctor              Show installed tools' \
 	  'lint / format       Check or format Nextflow sources' \
 	  'validate            Validate MODULE (default kira/qc)' \
@@ -108,6 +113,7 @@ check-all:
 	$(MAKE) check MODULE=kira/bt
 	$(MAKE) check MODULE=kira/ls-aligner
 	$(MAKE) check MODULE=kira/bam
+	$(MAKE) check MODULE=kira/intervals
 	$(MAKE) test-ls-solid
 	$(MAKE) test-ls-bam
 
