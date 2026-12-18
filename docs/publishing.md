@@ -1,7 +1,10 @@
 # Release checklist
 
-This is a maintainer procedure for a future authorized release. No KIRA
-namespace, public container or registry entry is assumed.
+The `kira` namespace is active. [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1)
+was published from the local Nextflow CLI on 2026-12-18. The registry
+bundle SHA-256 is `8fbf3fdcb4331fe730fb0d5f98566e57f65e0721fb0d82136e975b45a775de62`.
+A clean installation passed the native and Docker smoke tests. Use a new
+module version for future changes.
 
 ## Pipeline v0.1.0
 
@@ -66,9 +69,9 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/cluster | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | `ghcr.io/aryaskov/kira-cluster:0.3.0-1` | `publish kira/cluster@0.1.0` |
 
 The [QC image](../modules/kira/qc/README.md#public-docker-image) is public.
-The tag `0.5.1-1` and both architecture tags are already in use. For the
-first QC module release, verify the existing image in step 5 and skip
-the container upload. Use a new build number for any replacement image.
+The tag `0.5.1-1` and both architecture tags are already in use.
+When reusing the same image, skip the container upload and verify it
+in step 5. Use a new build number for any replacement image.
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`

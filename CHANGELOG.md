@@ -95,7 +95,7 @@
   partial cache recovery tests and a dedicated container.
 - Select either module in Make and the manual release workflows.
 
-## kira/qc 0.1.1 (unreleased)
+## [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1) (2026-12-18)
 
 - Verify the canonical BGZF end marker and rejection of unterminated inputs.
 - Wrap kira-qc 0.5.1 for single, paired and interleaved FASTQ input.

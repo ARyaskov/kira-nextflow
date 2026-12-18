@@ -44,7 +44,7 @@ nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
 
 | Module | Process | Module version | Executable | Minimum Nextflow | Status |
 | --- | --- | --- | --- | --- | --- |
-| [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.1 | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.1 | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/qc@0.1.1) |
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.1 | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | 26.10.8 | Local source, pending registry publication |
 | [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.2 | [kira-bt 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2) | 26.10.8 | Local source, pending registry publication |
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | Local source, pending registry publication |
@@ -287,16 +287,35 @@ See [installation](docs/installation.md) for macOS, Linux, Apptainer and
 test dependencies. Each module README describes its tuple contract and
 task resources.
 
-### Registry use after publication
+### Install a published module
 
-The requested namespace is `kira`. Confirm publication before using these
-commands. For local use, include `'./modules/kira/qc'`,
+Install [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1) in a separate Nextflow project.
+
+```sh
+nextflow module install kira/qc -version 0.1.1
+nextflow module list
+```
+
+```nextflow
+include { KIRA_QC } from 'kira/qc'
+```
+
+Use `kira-qc 0.5.1` on the worker PATH or configure the
+[public Docker image](modules/kira/qc/README.md#public-docker-image).
+See the [smoke test](docs/publishing.md#release-checklist-for-the-selected-module)
+for a complete example.
+
+### Local sources and pending releases
+
+For local use, include `'./modules/kira/qc'`,
 `'./modules/kira/scg'`, `'./modules/kira/bt'`, `'./modules/kira/ls-aligner'`,
 `'./modules/kira/bam'`, `'./modules/kira/intervals'`, `'./modules/kira/pairs'`,
 `'./modules/kira/bm'` or `'./modules/kira/cluster'` in a root-level script.
 
+The following commands and imports are for the remaining modules once
+their versions appear in the registry.
+
 ```sh
-nextflow module install kira/qc -version 0.1.1
 nextflow module install kira/scg -version 0.1.1
 nextflow module install kira/bt -version 0.1.2
 nextflow module install kira/ls-aligner -version 0.1.1
@@ -308,7 +327,6 @@ nextflow module install kira/cluster -version 0.1.0
 ```
 
 ```nextflow
-include { KIRA_QC } from 'kira/qc'
 include { KIRA_SCG } from 'kira/scg'
 include { KIRA_BT } from 'kira/bt'
 include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
