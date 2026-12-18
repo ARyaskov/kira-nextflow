@@ -1,22 +1,43 @@
-# kira/bam
+# kira/bam 0.2.0
 
 Run one [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/tree/v0.6.3)
 command per task with Nextflow 26.10.8 or later. Install the executable on
 the worker PATH or configure a container for `KIRA_BAM`. The module version
 is 0.2.0. This wrapper is licensed under Apache-2.0 and the tool under MIT.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-bam-nextflow)
+provides `kira-bam 0.6.3` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-bam-nextflow:0.6.3-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_BAM {
+        container = 'ghcr.io/aryaskov/kira-bam-nextflow@sha256:99458154715678bf07be9f32f834baaba917d761a46df3e61ebf9fed2b5661f5'
+    }
+}
+```
+
 ## Example
 
-From a checkout, include the module by relative path. After publication use
-`from 'kira/bam'` with the installed module.
+Install the module with `nextflow module install kira/bam -version 0.2.0`.
+Save the [synthetic SAM file](https://github.com/ARyaskov/kira-nextflow/blob/main/tests/fixtures/bam/pairs.sam)
+as `pairs.sam` beside the script. From a repository checkout you can also run
+the [complete example](https://github.com/ARyaskov/kira-nextflow/blob/main/examples/bam/main.nf)
+with `nextflow run examples/bam -profile docker -output-dir results/bam-public`.
 
 ```nextflow
-include { KIRA_BAM as FIX } from './modules/kira/bam'
-include { KIRA_BAM as SORT } from './modules/kira/bam'
-include { KIRA_BAM as MARK } from './modules/kira/bam'
+include { KIRA_BAM as FIX } from 'kira/bam'
+include { KIRA_BAM as SORT } from 'kira/bam'
+include { KIRA_BAM as MARK } from 'kira/bam'
 
 workflow {
-    def sam = file('tests/fixtures/bam/pairs.sam', checkIfExists: true)
+    def sam = file('pairs.sam', checkIfExists: true)
     FIX(tuple([id: 'Pairs'], 'fixmate', [sam], [add_mate_score: true]))
     SORT(FIX.out.primary.map { m, bam -> tuple(m, 'sort', [bam], [:]) })
     MARK(SORT.out.primary.map { m, bam -> tuple(m, 'markdup', [bam], [:]) })

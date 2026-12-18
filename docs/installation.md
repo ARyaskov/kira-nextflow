@@ -165,8 +165,9 @@ make test-launcher-docker
 The `docker` profile selects versioned GHCR tags. The
 [QC](../modules/kira/qc/README.md#public-docker-image),
 [SCG](../modules/kira/scg/README.md#public-docker-image),
-[BT](../modules/kira/bt/README.md#public-docker-image) and
-[LS aligner](../modules/kira/ls-aligner/README.md#public-docker-image) images support
+[BT](../modules/kira/bt/README.md#public-docker-image),
+[LS aligner](../modules/kira/ls-aligner/README.md#public-docker-image) and
+[BAM](../modules/kira/bam/README.md#public-docker-image) images support
 Linux AMD64 and ARM64. Run any example below from the checkout root without
 a registry login or a local build.
 
@@ -175,6 +176,9 @@ nextflow run examples/qc -profile docker --example paired -output-dir results/qc
 nextflow run examples/scg -profile docker --example both -output-dir results/scg-public
 nextflow run examples/bt -profile docker --example both -output-dir results/bt-public
 nextflow run examples/ls-aligner -profile docker -output-dir results/ls-aligner-public
+nextflow run examples/bam -profile docker -output-dir results/bam-public
+nextflow run . -profile docker --workflow alignment-qc --samplesheet examples/launcher/samplesheet.csv \
+  --reference tests/fixtures/bt/ref.fa --outdir results/public
 ```
 
 Use `docker_local` for workflows that still need unpublished images.
