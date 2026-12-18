@@ -24,8 +24,8 @@ Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
 `export MODULE=kira/scg`, `export MODULE=kira/bt`,
 `export MODULE=kira/ls-aligner`, `export MODULE=kira/bam`,
-`export MODULE=kira/intervals`, `export MODULE=kira/pairs` or
-`export MODULE=kira/bm`. Use the corresponding values
+`export MODULE=kira/intervals`, `export MODULE=kira/pairs`,
+`export MODULE=kira/bm` or `export MODULE=kira/cluster`. Use the corresponding values
 throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
@@ -38,6 +38,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-2` | `publish kira/intervals@0.2.0` |
 | kira/pairs | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | `ghcr.io/aryaskov/kira-pairs:0.2.0-1` | `publish kira/pairs@0.1.0` |
 | kira/bm | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | `ghcr.io/aryaskov/kira-biodata-manager:0.4.0-1` | `publish kira/bm@0.1.0` |
+| kira/cluster | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | `ghcr.io/aryaskov/kira-cluster:0.3.0-1` | `publish kira/cluster@0.1.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -323,6 +324,28 @@ workflow {
 NF
   nextflow run main.nf
   grep -F 'reads_2.fastq' work/*/*/Smoke.bm/samplesheet.csv
+)
+```
+
+## Sequence clustering smoke test after publication
+
+Run from the repository root with `kira-cluster 0.3.0` and Python 3.10+ on PATH.
+
+```sh
+(
+  set -eu
+  project=$(mktemp -d)
+  cp tests/fixtures/cluster/targets.fa "$project/"
+  cd "$project"
+  nextflow module install kira/cluster -version 0.1.0
+  cat > main.nf <<'NF'
+include { KIRA_CLUSTER } from 'kira/cluster'
+workflow {
+    KIRA_CLUSTER(tuple([id: 'Smoke'], 'easy-cluster', [file('targets.fa')], [cluster_format: 'mmseqs']))
+}
+NF
+  nextflow run main.nf
+  grep -F 'oak_copy' work/*/*/Smoke.cluster/clusters.tsv
 )
 ```
 

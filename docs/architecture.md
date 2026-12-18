@@ -263,3 +263,33 @@ The [example](../examples/bm/main.nf) keeps each exported CSV row with
 its originating project path. The [tests](../tests/bm.py) use synthetic
 data, compare direct CLI products, verify bundle restoration and test the
 doctor failure path with a closed local proxy.
+
+## Sequence clustering and indexed search
+
+The [0.3.0 crate](https://static.crates.io/crates/kira-cluster/kira-cluster-0.3.0.crate)
+has SHA-256 `24f16907c5cd746d487a3810d33c04f81bbd514da9f0a222d2f757fab143aff1`.
+Its VCS record matches [v0.3.0](https://github.com/ARyaskov/kira-cluster/tree/53792cf852fb59c154f1afe1bd11b94f7b92d8fc).
+The [CPU image](../containers/kira-cluster/Dockerfile) uses the packaged
+lockfile. The process embeds its [Python helper](../modules/kira/cluster/resources/cluster.py)
+in the task script, so the helper travels with a copied module and participates
+in task hashing. Workers need only the CLI and the Python standard library
+in addition to the usual Nextflow task environment.
+
+The [index builder](https://github.com/ARyaskov/kira-cluster/blob/v0.3.0/src/index/build.rs)
+canonicalizes each segment's database path. Keeping the unmodified index
+would depend on undeclared upstream work directories. Each new segment
+therefore gets the referenced database generation and a relative path.
+Readers run from the index root. Update and tune work on copies so concurrent
+readers still observe their original index. The task makes only its private
+copy writable. A file list accompanies each database or index directory.
+At output collection and resume the process checks every listed file,
+including nested sequence data. A native external index requires
+explicit database inputs in manifest order and passes full verification
+before use. The [tests](../tests/cluster.py) replace the current generation,
+swap two databases, move the index and hide the source directories.
+
+The [serve command](https://github.com/ARyaskov/kira-cluster/blob/v0.3.0/src/cli/mod.rs)
+opens the index and answers one request with static JSON. The helper
+bounds startup and response time, connects over loopback and reaps the
+child. The [example](../examples/cluster/main.nf) exercises actual search
+separately and checks integrity on the tuned index.

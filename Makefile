@@ -47,8 +47,13 @@ PACKAGE := kira-biodata-manager
 VERSION := 0.4.0
 INTEGRATION := tests/bm.py
 EXAMPLES := tests/bm.py --examples
+else ifeq ($(MODULE),kira/cluster)
+TOOL := kira-cluster
+VERSION := 0.3.0
+INTEGRATION := tests/cluster.py
+EXAMPLES := tests/cluster.py --examples
 else
-$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs or kira/bm)
+$(error Unsupported MODULE, choose kira/qc, kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs, kira/bm or kira/cluster)
 endif
 PACKAGE ?= $(TOOL)
 VERSION_NAME ?= $(TOOL)
@@ -61,7 +66,7 @@ export PATH := $(CURDIR)/.tools/bin:$(PATH)
 .PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
-	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs or kira/bm' \
+	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs, kira/bm or kira/cluster' \
 	  'doctor              Show installed tools' \
 	  'lint / format       Check or format Nextflow sources' \
 	  'validate            Validate MODULE (default kira/qc)' \
@@ -131,6 +136,7 @@ check-all:
 	$(MAKE) check MODULE=kira/intervals
 	$(MAKE) check MODULE=kira/pairs
 	$(MAKE) check MODULE=kira/bm
+	$(MAKE) check MODULE=kira/cluster
 	$(MAKE) test-ls-solid
 	$(MAKE) test-ls-bam
 

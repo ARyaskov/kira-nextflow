@@ -1,0 +1,77 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/cluster
+version: 0.1.0
+kind: Process
+description: Cluster sequences, manage portable indexes and search with kira-cluster 0.3.0.
+license: Apache-2.0
+keywords: [clustering, sequence, fasta, fastq, index, search]
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+tools:
+  - kira-cluster:
+      description: Deterministic approximate sequence clustering and indexed search.
+      homepage: https://github.com/ARyaskov/kira-cluster
+      documentation: https://docs.rs/crate/kira-cluster/0.3.0
+      licence: [MIT]
+  - python:
+      description: Python 3 standard library for index relocation and the one-request HTTP probe.
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/3/
+      licence: [PSF-2.0]
+input:
+  - - name: meta
+      type: map
+      description: Sample metadata with a safe string id.
+    - name: mode
+      type: string
+      description: One of the eight kira-cluster subcommands.
+    - name: inputs
+      type: file
+      description: Ordered sequences, databases or index and optional segment databases.
+    - name: options
+      type: map
+      description: CLI settings for the selected command with underscores in place of hyphens.
+output:
+  - - &meta
+      name: meta
+      type: map
+      description: Original input metadata.
+    - name: results
+      type: directory
+      pattern: '*.cluster'
+      description: All requested products and standard output.
+  - - *meta
+    - name: primary
+      type: file
+      description: Database or index directory, cluster assignments, hits, index report or HTTP response.
+  - - *meta
+    - name: manifest
+      type: file
+      pattern: 'manifest.json'
+      description: Manifest for a built, updated or tuned index.
+  - - *meta
+    - name: representatives
+      type: file
+      pattern: 'rep_seqs.fasta'
+      description: Representative sequences for easy-cluster.
+  - - *meta
+    - name: identifiers
+      type: file
+      pattern: 'sequence_ids.tsv'
+      description: ID mapping for external cluster formats.
+  - - *meta
+    - name: profile
+      type: file
+      pattern: 'profile.json'
+      description: Optional easy-cluster profiling report.
+  - - *meta
+    - name: report
+      type: file
+      pattern: 'stdout.txt'
+      description: Standard output including requested plans and index information.
+  - - *meta
+    - name: version
+      type: string
+      description: Exact version reported by kira-cluster.

@@ -21,6 +21,7 @@ make container-build container-test MODULE=kira/bam
 make container-build container-test MODULE=kira/intervals
 make container-build container-test MODULE=kira/pairs
 make container-build container-test MODULE=kira/bm
+make container-build container-test MODULE=kira/cluster
 ```
 
 For a single module, set `MODULE` explicitly, for example `make check MODULE=kira/bt`.

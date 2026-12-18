@@ -1,0 +1,46 @@
+nextflow_process {
+    name "kira/cluster"
+    script "modules/kira/cluster/main.nf"
+    process "KIRA_CLUSTER"
+
+    test("Match a clustering result and a database to their original samples") {
+        when {
+            process {
+                """
+                def data = file("${projectDir}/tests/fixtures/cluster")
+                input[0] = channel.of(
+                    tuple([id: 'Zeta', batch: 7], 'easy-cluster', [data.resolve('targets.fa')], [cluster_format: 'mmseqs', profile_json: true]),
+                    tuple([id: 'Alpha', batch: 8], 'createdb', [data.resolve('extra.fa')], [print_plan: true])
+                )
+                """
+            }
+        }
+        then {
+            assert process.success
+            ['results', 'primary', 'manifest', 'representatives', 'identifiers', 'profile', 'report', 'version'].each { channel ->
+                def rows = process.out[channel]
+                assert rows.size() == 2
+                assert rows.collect { it[0] }.toSet() == [[id: 'Zeta', batch: 7], [id: 'Alpha', batch: 8]].toSet()
+                rows.each { m, value ->
+                    if (channel == 'version') {
+                        assert value == 'kira-cluster 0.3.0'
+                    } else if (channel == 'results') {
+                        assert path(value).fileName.toString() == m.id + '.cluster'
+                    } else if (channel == 'primary') {
+                        if (m.id == 'Zeta') {
+                            assert path(value).text.readLines() == ['oak\toak', 'oak\toak_copy', 'pine\tpine']
+                        } else {
+                            assert path(value).resolve('CURRENT').toFile().exists()
+                        }
+                    } else if (channel == 'report') {
+                        assert path(value).text.contains('plan.n_seqs=1') == (m.id == 'Alpha')
+                    } else if (m.id == 'Alpha' || channel == 'manifest') {
+                        assert value == null
+                    } else {
+                        assert path(value).toFile().length() > 0
+                    }
+                }
+            }
+        }
+    }
+}

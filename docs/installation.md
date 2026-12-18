@@ -107,6 +107,15 @@ cargo install kira-biodata-manager --version '=0.4.0' --locked --jobs 2 --root "
 kira-bm --version
 ```
 
+For `kira/cluster` provide Python 3.10 or later on each worker and install
+the CPU executable. The [example](../examples/cluster/main.nf) includes
+a single local HTTP request to the upstream stub.
+
+```sh
+cargo install kira-cluster --version '=0.3.0' --locked --jobs 2 --root "$PWD/.tools"
+kira-cluster --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
 Keep the launcher and JAR together. When `htsfile` is already on PATH,
@@ -130,6 +139,7 @@ make check MODULE=kira/bam
 make check MODULE=kira/intervals
 make check MODULE=kira/pairs
 make check MODULE=kira/bm
+make check MODULE=kira/cluster
 make test-ls-solid
 make test-ls-bam
 ```
@@ -141,7 +151,8 @@ temporary directory and work paths with the daemon. Build natively on each
 architecture. Each runtime has Bash, core utilities, procps and its tool. It
 defaults to UID 65534. The example Docker profile maps the invoking UID and
 GID for writable bind mounts. The build needs network access to fetch
-pinned sources. Tasks need no network access.
+pinned sources. The cluster example needs loopback access only. Remote dataset
+requests and provider checks in the dataset manager need network access.
 
 ```sh
 make container-build
@@ -153,6 +164,7 @@ make container-build container-test MODULE=kira/bam
 make container-build container-test MODULE=kira/intervals
 make container-build container-test MODULE=kira/pairs
 make container-build container-test MODULE=kira/bm
+make container-build container-test MODULE=kira/cluster
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -185,10 +197,13 @@ nextflow run examples/pairs -profile apptainer -output-dir results/pairs-apptain
 export KIRA_BM_SIF="$PWD/kira-biodata-manager-0.4.0.sif"
 apptainer build "$KIRA_BM_SIF" docker-daemon://kira-biodata-manager:0.4.0-local
 nextflow run examples/bm -profile apptainer -output-dir results/bm-apptainer
+export KIRA_CLUSTER_SIF="$PWD/kira-cluster-0.3.0.sif"
+apptainer build "$KIRA_CLUSTER_SIF" docker-daemon://kira-cluster:0.3.0-local
+nextflow run examples/cluster -profile apptainer -output-dir results/cluster-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible
 storage, mounts and a worker-visible image in your pipeline. The local
 Docker tag is confined to its daemon. Override resources with
 `process { withName: KIRA_QC { ... } }` or the corresponding
-`KIRA_SCG`, `KIRA_BT` or `KIRA_LS_ALIGNER` selector.
+`KIRA_SCG`, `KIRA_BT`, `KIRA_LS_ALIGNER` or `KIRA_CLUSTER` selector.

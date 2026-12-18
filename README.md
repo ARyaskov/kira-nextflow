@@ -14,6 +14,7 @@ workflow chooses where to run and publish tasks.
 | [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/pairs](modules/kira/pairs/README.md) | KIRA_PAIRS | 0.1.0 | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/bm](modules/kira/bm/README.md) | KIRA_BM | 0.1.0 | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/cluster](modules/kira/cluster/README.md) | KIRA_CLUSTER | 0.1.0 | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
@@ -22,7 +23,8 @@ for full single-cell analysis or quality control of count matrices. Use
 `kira/intervals` for interval joins and persistent indexes,
 `kira/pairs` for Hi-C contacts and `kira/bt`
 for SOLID and variant processing. Use `kira/bm` to manage project data,
-verify checksums and export workflow inputs. All modules
+verify checksums and export workflow inputs. Use `kira/cluster` for sequence
+clustering, incremental indexing and query searches. All modules
 preserve sample metadata. The examples use small synthetic inputs and
 require no registry credentials.
 
@@ -137,6 +139,20 @@ against the exported project and reports six and four bases respectively.
 See [kira/bm](modules/kira/bm/README.md) for all 21 commands, eight export
 targets and the isolated cache and settings layout. Workers need Python 3.10+.
 
+### Sequence clustering and indexed search
+
+```sh
+cargo install kira-cluster --version '=0.3.0' --locked --jobs 2 --root "$PWD/.tools"
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow run examples/cluster -output-dir results/cluster
+```
+
+The [example](examples/cluster/main.nf) clusters three sequences, adds a
+second database to the index and verifies both segments. Expect two hits
+in `results/cluster/Demo.cluster/hits.tsv`. See the
+[module guide](modules/kira/cluster/README.md) for all eight commands,
+the portable index layout and the one-request `serve` probe.
+
 ### Hi-C contacts
 
 ```sh
@@ -195,6 +211,8 @@ make container-build MODULE=kira/pairs
 nextflow run examples/pairs -profile docker -output-dir results/pairs-docker
 make container-build MODULE=kira/bm
 nextflow run examples/bm -profile docker -output-dir results/bm-docker
+make container-build MODULE=kira/cluster
+nextflow run examples/cluster -profile docker -output-dir results/cluster-docker
 ```
 
 See [installation](docs/installation.md) for macOS, Linux, Apptainer and
@@ -206,8 +224,8 @@ task resources.
 The requested namespace is `kira`. Confirm publication before using these
 commands. For local use, include `'./modules/kira/qc'`,
 `'./modules/kira/scg'`, `'./modules/kira/bt'`, `'./modules/kira/ls-aligner'`,
-`'./modules/kira/bam'`, `'./modules/kira/intervals'`, `'./modules/kira/pairs'` or
-`'./modules/kira/bm'` in a root-level script.
+`'./modules/kira/bam'`, `'./modules/kira/intervals'`, `'./modules/kira/pairs'`,
+`'./modules/kira/bm'` or `'./modules/kira/cluster'` in a root-level script.
 
 ```sh
 nextflow module install kira/qc -version 0.1.1
@@ -218,6 +236,7 @@ nextflow module install kira/bam -version 0.2.0
 nextflow module install kira/intervals -version 0.2.0
 nextflow module install kira/pairs -version 0.1.0
 nextflow module install kira/bm -version 0.1.0
+nextflow module install kira/cluster -version 0.1.0
 ```
 
 ```nextflow
@@ -229,6 +248,7 @@ include { KIRA_BAM } from 'kira/bam'
 include { KIRA_INTERVALS } from 'kira/intervals'
 include { KIRA_PAIRS } from 'kira/pairs'
 include { KIRA_BM } from 'kira/bm'
+include { KIRA_CLUSTER } from 'kira/cluster'
 ```
 
 ## Development
@@ -253,6 +273,8 @@ make check MODULE=kira/pairs
 make container-test MODULE=kira/pairs
 make check MODULE=kira/bm
 make container-test MODULE=kira/bm
+make check MODULE=kira/cluster
+make container-test MODULE=kira/cluster
 ```
 
 Make defaults to `MODULE=kira/qc`. Use `make check-all` to check all modules.
@@ -272,6 +294,7 @@ Licensed under [Apache-2.0](LICENSE). The upstream executables
 [kira-scg](https://github.com/ARyaskov/kira-scg/blob/v0.5.2/LICENSE),
 [kira-ls-aligner](https://github.com/ARyaskov/kira-ls-aligner/blob/v0.10.1/LICENSE),
 [kira-bam](https://github.com/ARyaskov/kira-bam/blob/v0.6.3/LICENSE),
+[kira-cluster](https://github.com/ARyaskov/kira-cluster/blob/v0.3.0/LICENSE),
 [kira-biodata-manager](https://github.com/ARyaskov/kira-biodata-manager/blob/47c66da226d6c81c33ad04315f6e6ab753b65c9d/LICENSE),
 [kira-pairs](https://github.com/ARyaskov/kira-pairs/blob/7d7b1fa3d13a7b049103254c5d12450c3feb6302/LICENSE) and
 [kira-intervals](https://github.com/ARyaskov/kira-intervals/blob/338ec689803a2fe878cf93377e407467f570bebb6e4e9b18d0197e4baba2df1f/LICENSE) use MIT.
