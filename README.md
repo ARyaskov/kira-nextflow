@@ -6,16 +6,14 @@ together. The nine reusable DSL2 modules below have independent versions.
 
 ## Try the 0.1.0 release candidate
 
-From the repository root, use [Nextflow 26.10.8, Java 25](docs/installation.md),
-Make and Docker. This example builds just the two images needed for the
-bundled Hi-C data. The first build and plugin installation need network access.
+From the repository root, use [Nextflow 26.10.8 and Java 25](docs/installation.md)
+with Docker. The first run downloads the public BAM and pairs images for
+the bundled Hi-C example. Plugin installation also needs network access.
 
 ```sh
 nextflow plugin install nf-schema@3.1.0
 nextflow run . --help
-make container-build MODULE=kira/bam
-make container-build MODULE=kira/pairs
-nextflow run . -profile docker_local -params-file examples/launcher/hic.json
+nextflow run . -profile docker -params-file examples/launcher/hic.json
 gzip -dc results/hic/Contacts/Contacts.pairs-results/Contacts.500.contacts.tsv.gz
 ```
 
@@ -28,7 +26,7 @@ sheets, required parameters and results.
 | --- | --- |
 | No profile | Install the selected executables on the worker PATH. |
 | `-profile docker_local` | Use images built from the checkout. This replaces the previous local use of `-profile docker`. |
-| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image) and [intervals](modules/kira/intervals/README.md#public-docker-image) images. All images for `alignment-qc` and `variant-analysis` are available. Hi-C and data import still need local builds. |
+| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image), [intervals](modules/kira/intervals/README.md#public-docker-image) and [pairs](modules/kira/pairs/README.md#public-docker-image) images. Run `alignment-qc`, `variant-analysis` and `hic` directly. Data import still requires a local image build. |
 | `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
 
 After the `v0.1.0` tag is available, run from a directory

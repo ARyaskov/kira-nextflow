@@ -1,37 +1,65 @@
 # kira/pairs
 
 Run any of the nine data commands in [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0)
-with Nextflow 26.10.8 or later. The module version is 0.1.0. Install the
-executable on each worker or configure a container for the process.
+with Nextflow 26.10.8 or later. Install the module in your project.
+
+~~~sh
+nextflow module install kira/pairs -version 0.1.0
+~~~
+
+For native runs, install the executable on each worker.
 
 ~~~sh
 cargo install kira-pairs --version '=0.2.0' --locked
 ~~~
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-pairs-nextflow)
+provides `kira-pairs 0.2.0` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-pairs-nextflow:0.2.0-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+~~~groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_PAIRS {
+        container = 'ghcr.io/aryaskov/kira-pairs-nextflow@sha256:5edc12e6831b0bea4aa18106ef70804418969eb9a1e4bbbbcdde10a3302c495f'
+    }
+}
+~~~
+
 ## Example
 
-From a workflow in the repository root, use a name-grouped Hi-C SAM or BAM
-and a matching chromosome sizes file. For coordinate-sorted alignments,
-first group reads by query name with the collate mode of kira/bam.
+Use a name-grouped Hi-C SAM or BAM and a matching chromosome sizes file.
+For coordinate-sorted alignments, first group reads by query name with
+the collate mode of kira/bam. To try the example with synthetic data,
+run these commands in your project directory.
+
+~~~sh
+curl -fsSL https://raw.githubusercontent.com/ARyaskov/kira-nextflow/262378bebe8c5f64275b94561892561490b7c62dd88fcdba55392d6b4354bd00/tests/fixtures/bam/pairs.sam -o reads.sam
+printf 'chrTest\t2400\n' > chrom.sizes
+~~~
+
+Save the workflow as `main.nf` and run `nextflow run .`.
 
 ~~~nextflow
-include { KIRA_PAIRS } from './modules/kira/pairs'
+include { KIRA_PAIRS } from 'kira/pairs'
 
 workflow {
-    def reads = file('reads.bam', checkIfExists: true)
+    def reads = file('reads.sam', checkIfExists: true)
     def sizes = file('chrom.sizes', checkIfExists: true)
     KIRA_PAIRS(tuple([id: 'Sample1'], 'process', [reads, sizes],
-        [drop_sam: true, json: true, resolution: [10000, 50000]]))
+        [drop_sam: true, json: true, resolution: [100, 500]]))
     KIRA_PAIRS.out.contacts.view()
 }
 ~~~
 
-The repository example runs process followed by select on a small synthetic
-SAM. Run it from the repository root with the executable on PATH.
-
-~~~sh
-nextflow run examples/pairs -output-dir results/pairs
-~~~
+The workflow prints the paths to the two contact tables. The 500 bp
+table contains one row with the values `0`, `0` and `2` after removing
+one duplicate from three input pairs.
 
 ## Input
 

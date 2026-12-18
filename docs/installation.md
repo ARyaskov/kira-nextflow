@@ -167,8 +167,9 @@ The `docker` profile selects versioned GHCR tags. The
 [SCG](../modules/kira/scg/README.md#public-docker-image),
 [BT](../modules/kira/bt/README.md#public-docker-image),
 [LS aligner](../modules/kira/ls-aligner/README.md#public-docker-image),
-[BAM](../modules/kira/bam/README.md#public-docker-image) and
-[intervals](../modules/kira/intervals/README.md#public-docker-image) images support
+[BAM](../modules/kira/bam/README.md#public-docker-image),
+[intervals](../modules/kira/intervals/README.md#public-docker-image) and
+[pairs](../modules/kira/pairs/README.md#public-docker-image) images support
 Linux AMD64 and ARM64. Run any example below from the checkout root without
 a registry login or a local build.
 
@@ -179,6 +180,8 @@ nextflow run examples/bt -profile docker --example both -output-dir results/bt-p
 nextflow run examples/ls-aligner -profile docker -output-dir results/ls-aligner-public
 nextflow run examples/bam -profile docker -output-dir results/bam-public
 nextflow run examples/intervals -profile docker -output-dir results/intervals-public
+nextflow run examples/pairs -profile docker -output-dir results/pairs-public
+nextflow run . -profile docker -params-file examples/launcher/hic.json
 nextflow run . -profile docker --workflow variant-analysis --samplesheet examples/launcher/samplesheet.csv \
   --reference tests/fixtures/bt/ref.fa --targets tests/fixtures/subworkflows/targets.bed --outdir results/public
 nextflow run . -profile docker --workflow alignment-qc --samplesheet examples/launcher/samplesheet.csv \
