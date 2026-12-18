@@ -63,7 +63,7 @@ export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam test-subworkflows test-subworkflows-docker container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
 	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs, kira/bm or kira/cluster' \
@@ -76,6 +76,8 @@ help:
 	  'test-ls-solid       Pass the aligner index to SOLID (requires both tools)' \
 	  'test-ls-bam         Process aligner output with kira-bam (requires both tools)' \
 	  'check               Run local checks including the registry dry run' \
+	  'test-subworkflows  Check all four multi-tool workflows' \
+	  'test-subworkflows-docker  Check import and Hi-C in Docker' \
 	  'container-build     Build the local image' \
 	  'container-test      Run the selected examples in Docker' \
 	  'registry-dry-run    Validate publication without uploading' \
@@ -91,10 +93,10 @@ doctor:
 	@command -v docker >/dev/null && docker --version || echo 'Docker unavailable (optional)'
 
 lint:
-	nextflow lint modules examples tests/modules nextflow.config
+	nextflow lint modules subworkflows examples tests/modules tests/subworkflows nextflow.config
 
 format:
-	nextflow lint -format modules examples tests/modules nextflow.config
+	nextflow lint -format modules subworkflows examples tests/modules tests/subworkflows nextflow.config
 
 validate:
 	nextflow module validate "$(MODULE)"
@@ -118,6 +120,12 @@ test-ls-solid:
 test-ls-bam:
 	python3 tests/bam.py --aligner
 
+test-subworkflows:
+	python3 tests/subworkflows.py
+
+test-subworkflows-docker:
+	python3 tests/subworkflows.py --docker
+
 container-build:
 	docker build -t $(IMAGE) containers/$(PACKAGE)
 
@@ -139,6 +147,7 @@ check-all:
 	$(MAKE) check MODULE=kira/cluster
 	$(MAKE) test-ls-solid
 	$(MAKE) test-ls-bam
+	$(MAKE) test-subworkflows
 
 image-name:
 	@echo '$(IMAGE)'

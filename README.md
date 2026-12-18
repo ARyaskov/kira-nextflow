@@ -28,6 +28,25 @@ clustering, incremental indexing and query searches. All modules
 preserve sample metadata. The examples use small synthetic inputs and
 require no registry credentials.
 
+## Ready-to-use subworkflows
+
+| Workflow | Input | Main results |
+| --- | --- | --- |
+| [KIRA_VARIANT_ANALYSIS](subworkflows/README.md#kira_variant_analysis) | Reads, reference and target BED | QC reports, SOLID VCF, per-target counts and overlap rows |
+| [KIRA_ALIGNMENT_QC](subworkflows/README.md#kira_alignment_qc) | Reads and reference | QC reports, sorted BAM, BAI, flag statistics and coverage |
+| [KIRA_HIC](subworkflows/README.md#kira_hic) | SAM or BAM, chromosome sizes and resolutions | Deduplicated pairs, statistics and contact tables |
+| [KIRA_DATA_IMPORT](subworkflows/README.md#kira_data_import) | Locked dataset manager projects | Verified datasets, reads, references and annotations |
+
+See the [channel contracts](subworkflows/README.md) and the
+[combined example](examples/subworkflows/main.nf). Run from the checkout
+after installing the seven required tools.
+
+```sh
+export PATH="$PWD/.tools/bin:$PATH"
+nextflow run examples/subworkflows -output-dir results/subworkflows
+make test-subworkflows
+```
+
 ## Quick start
 
 ### FASTQ quality control

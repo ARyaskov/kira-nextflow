@@ -1,5 +1,12 @@
 # Changelog
 
+## Local subworkflows (unreleased)
+
+- Add variant analysis, alignment QC, Hi-C processing and verified data
+  import as reusable DSL2 workflows with named outputs.
+- Add a combined example, cross-tool checks, cache recovery tests and
+  a CI job that reuses the executables from the module checks.
+
 ## kira/cluster 0.1.0 (unreleased)
 
 - Add all eight kira-cluster 0.3.0 commands, four cluster formats and a

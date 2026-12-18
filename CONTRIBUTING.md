@@ -24,6 +24,11 @@ make container-build container-test MODULE=kira/bm
 make container-build container-test MODULE=kira/cluster
 ```
 
+When changing a [subworkflow](subworkflows/README.md) or one of its input
+contracts, run `make test-subworkflows`. The suite is part of `make check-all`.
+With local BM, BAM and pairs images, run `make test-subworkflows-docker`
+for the import and Hi-C paths.
+
 For a single module, set `MODULE` explicitly, for example `make check MODULE=kira/bt`.
 Review formatter changes before committing. `make clean` removes only
 project log files. Keep task data for resume or manage it separately.
