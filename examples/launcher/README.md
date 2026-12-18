@@ -1,8 +1,8 @@
 # Run a KIRA workflow from a samplesheet
 
 Run from the checkout with [Nextflow](../../docs/installation.md).
-The commands below use native tools on PATH. For `alignment-qc`, add
-`-profile docker` to use the public QC, LS aligner and BAM images.
+The commands below use native tools on PATH. For `alignment-qc` and
+`variant-analysis`, add `-profile docker` to use the public images.
 To run all four workflows with local
 containers, build the seven images once with `make build-launcher-images`
 and add `-profile docker_local` to each run. For a two-image example,

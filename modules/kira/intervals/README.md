@@ -1,4 +1,4 @@
-# kira/intervals
+# kira/intervals 0.2.0
 
 Run one [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0)
 command per task with Nextflow 26.10.8 or later. The module version is
@@ -8,18 +8,46 @@ container to `KIRA_INTERVALS`. Reinstall with `--force` if the worker
 still has a default-only build. Both builds print the same version.
 The repository `docker_local` profile selects `kira-intervals-nextflow:0.1.0-full-local`.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-intervals-nextflow)
+provides `kira-intervals 0.1.0` with `alignment` and `bigwig` enabled for
+Linux AMD64 (AVX2) and ARM64 (Advanced SIMD). The release tag is
+`ghcr.io/aryaskov/kira-intervals-nextflow:0.1.0-2`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_INTERVALS {
+        container = 'ghcr.io/aryaskov/kira-intervals-nextflow@sha256:617251522f151d9647a32075a4cbc8565e52582614fa49ecac9242660ef43117'
+    }
+}
+```
+
 ## Example
 
-Run this script from the checkout root. After registry installation use
-`from 'kira/intervals'`. A single index can feed several consumers.
+Install the module and create two synthetic BED files in a new project.
+To run in Docker, save the configuration above as `nextflow.config`.
+
+```sh
+nextflow module install kira/intervals -version 0.2.0
+printf 'chr1\t0\t5\nchr1\t5\t10\nchr2\t1\t4\n' > a.bed
+printf 'chr2\t4\t6\nchr1\t4\t7\nchr1\t1\t3\n' > b.bed
+```
+
+Save this workflow as `main.nf` and run `nextflow run main.nf`.
+The workflow prints the path to the counts table.
 
 ```nextflow
-include { KIRA_INTERVALS as BUILD } from './modules/kira/intervals'
-include { KIRA_INTERVALS as COUNT } from './modules/kira/intervals'
+include { KIRA_INTERVALS as BUILD } from 'kira/intervals'
+include { KIRA_INTERVALS as COUNT } from 'kira/intervals'
 
 workflow {
-    def a = file('tests/fixtures/intervals/a/loci set.bed', checkIfExists: true)
-    def b = file('tests/fixtures/intervals/b/loci set.bed', checkIfExists: true)
+    def a = file('a.bed', checkIfExists: true)
+    def b = file('b.bed', checkIfExists: true)
     BUILD(tuple([id: 'Targets', batch: 7], 'index', [b], [:]))
     COUNT(BUILD.out.primary.map { m, index ->
         tuple(m + [id: 'Counts'], 'intersect', [a, index], [indexed: true, report: 'count'])
