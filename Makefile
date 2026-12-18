@@ -12,7 +12,7 @@ EXAMPLES := tests/scg.py --examples
 else ifeq ($(MODULE),kira/bt)
 TOOL := kira-bt
 PACKAGE := kira-bio-tools
-VERSION := 0.12.0
+VERSION := 0.12.1
 INTEGRATION := tests/bt.py
 EXAMPLES := tests/bt.py --examples
 else ifeq ($(MODULE),kira/ls-aligner)

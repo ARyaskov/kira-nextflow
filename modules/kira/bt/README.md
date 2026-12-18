@@ -1,6 +1,6 @@
 # kira/bt
 
-`KIRA_BT` runs [kira-bt 0.12.0](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.0)
+`KIRA_BT` runs [kira-bt 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1)
 from the `kira-bio-tools` package. Use Nextflow 26.10.8 or later and make
 the executable available on the worker PATH. The process checks its version.
 
@@ -146,14 +146,17 @@ The remaining modes have command-specific output formats.
 | `zarr` | Variants | Zarr store, optional `chunk_variants` and `chunk_samples` |
 
 These are finite workflows for every top-level command in the pinned
-release. The wrapper exposes selected flags. CRAM export is excluded
-because the 0.12.0 writer aborted on the synthetic BAM.
+release. The wrapper exposes selected flags. With the synthetic SOLID
+BAM, `kira-bt samview -C` in 0.12.1 reports `missing reference sequence`.
+For CRAM output pass the BAM and matching FASTA to
+[kira/bam](../bam/README.md) using `view` with
+`[format: 'cram', extra: ['reference']]`.
 
 ## Output channels and resources
 
 Each channel emits `(meta, value)`. Use `results` to publish the full
 `<id>.bt` directory and `primary` to pass the main file or directory to
-another task. `version` contains `kira-bt 0.12.0`. The following values
+another task. `version` contains `kira-bt 0.12.1`. The following values
 are null outside their applicable modes, except `store` which defaults
 to an empty list.
 

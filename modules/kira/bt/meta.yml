@@ -1,8 +1,8 @@
 $schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
 name: kira/bt
-version: 0.1.0
+version: 0.1.1
 kind: Process
-description: Run SOLID from FASTQ or process local variant and alignment files with kira-bt 0.12.0.
+description: Run SOLID from FASTQ or process local variant and alignment files with kira-bt 0.12.1.
 license: Apache-2.0
 keywords: [solid, fastq, bam, vcf, bcf, tabix, annotation]
 authors: [ARyaskov]
@@ -13,7 +13,7 @@ tools:
   - kira-bio-tools:
       description: Fused alignment and variant processing command line tools.
       homepage: https://github.com/ARyaskov/kira-bio-tools
-      documentation: https://github.com/ARyaskov/kira-bio-tools/tree/v0.12.0
+      documentation: https://github.com/ARyaskov/kira-bio-tools/tree/v0.12.1
 input:
   - - name: meta
       type: map
