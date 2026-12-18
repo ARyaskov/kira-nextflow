@@ -34,7 +34,7 @@
 - Verify a synthetic project and consume its Nextflow samplesheet in the
   example. Add CLI comparisons, a worker image and registry validation.
 
-## kira/pairs 0.1.0 (unreleased)
+## [kira/pairs 0.1.0](https://registry.nextflow.io/modules/kira/pairs@0.1.0) (2026-12-18)
 
 - Wrap all nine data commands from kira-pairs 0.2.0, including synthetic
   generation, statistics merging and Hi-C processing at multiple resolutions.

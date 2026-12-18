@@ -42,6 +42,14 @@ natively. The AMD64 version check and Docker tests used a temporary
 QEMU mount with AVX2 enabled. The image contains no emulator. Use a new
 module version for future changes.
 
+[kira/pairs 0.1.0](https://registry.nextflow.io/modules/kira/pairs@0.1.0)
+was published from the local Nextflow CLI on 2026-12-18. The registry
+bundle SHA-256 is `44303f6fd7521a60274bce41d06fdb7190edf719dc6aae731e6a6f1a3cc1a818`.
+A clean installation passed `process` and `select` with the native binary
+and the public Docker image. The Hi-C workflow passed with the public BAM
+and pairs images at 100 bp and 500 bp. ARM64 ran natively and AMD64 ran
+under emulation. Use a new module version for future changes.
+
 ## Pipeline v0.1.0
 
 The pipeline tag, module versions and container build numbers have

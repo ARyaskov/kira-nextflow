@@ -48,7 +48,7 @@ nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1) |
 | [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/bam@0.2.0) |
 | [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/intervals@0.2.0) |
-| [kira/pairs](modules/kira/pairs/README.md) | KIRA_PAIRS | 0.1.0 | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/pairs](modules/kira/pairs/README.md) | KIRA_PAIRS | 0.1.0 | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/pairs@0.1.0) |
 | [kira/bm](modules/kira/bm/README.md) | KIRA_BM | 0.1.0 | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | 26.10.8 | Local source, pending registry publication |
 | [kira/cluster](modules/kira/cluster/README.md) | KIRA_CLUSTER | 0.1.0 | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | 26.10.8 | Local source, pending registry publication |
 
@@ -233,6 +233,11 @@ Expect two retained contacts and one duplicate in
 `results/pairs/Demo.pairs-results/Demo.stats.json`. See
 [kira/pairs](modules/kira/pairs/README.md) for all nine commands.
 
+The `hic` launcher runs `kira-bam collate` first. On the bundled sample,
+this changes the order of the read groups. The retained read ID at the
+duplicate coordinates changes from `best` to `lower`. Both runs produce
+the same contact counts at both resolutions.
+
 ### SOLID and variant processing
 
 ```sh
@@ -291,8 +296,9 @@ Install [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1),
 [kira/scg 0.1.1](https://registry.nextflow.io/modules/kira/scg@0.1.1),
 [kira/bt 0.1.2](https://registry.nextflow.io/modules/kira/bt@0.1.2),
 [kira/ls-aligner 0.1.1](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1),
-[kira/bam 0.2.0](https://registry.nextflow.io/modules/kira/bam@0.2.0) or
-[kira/intervals 0.2.0](https://registry.nextflow.io/modules/kira/intervals@0.2.0) in a separate Nextflow project.
+[kira/bam 0.2.0](https://registry.nextflow.io/modules/kira/bam@0.2.0),
+[kira/intervals 0.2.0](https://registry.nextflow.io/modules/kira/intervals@0.2.0) or
+[kira/pairs 0.1.0](https://registry.nextflow.io/modules/kira/pairs@0.1.0) in a separate Nextflow project.
 Use the install command and import for each module you need.
 
 ```sh
@@ -302,6 +308,7 @@ nextflow module install kira/bt -version 0.1.2
 nextflow module install kira/ls-aligner -version 0.1.1
 nextflow module install kira/bam -version 0.2.0
 nextflow module install kira/intervals -version 0.2.0
+nextflow module install kira/pairs -version 0.1.0
 nextflow module list
 ```
 
@@ -312,17 +319,19 @@ include { KIRA_BT } from 'kira/bt'
 include { KIRA_LS_ALIGNER } from 'kira/ls-aligner'
 include { KIRA_BAM } from 'kira/bam'
 include { KIRA_INTERVALS } from 'kira/intervals'
+include { KIRA_PAIRS } from 'kira/pairs'
 ```
 
 Put `kira-qc 0.5.1`, `kira-scg 0.5.2`, `kira-bt 0.12.2`,
-`kira_ls_aligner 0.10.1`, `kira-bam 0.6.3` or `kira-intervals 0.1.0`
-(with `alignment,bigwig`) on the worker PATH, or configure the public
-[QC](modules/kira/qc/README.md#public-docker-image),
+`kira_ls_aligner 0.10.1`, `kira-bam 0.6.3`, `kira-intervals 0.1.0`
+(with `alignment,bigwig`) or `kira-pairs 0.2.0` on the worker PATH,
+or configure the public [QC](modules/kira/qc/README.md#public-docker-image),
 [SCG](modules/kira/scg/README.md#public-docker-image),
 [BT](modules/kira/bt/README.md#public-docker-image),
 [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image),
-[BAM](modules/kira/bam/README.md#public-docker-image) or
-[intervals](modules/kira/intervals/README.md#public-docker-image) Docker image.
+[BAM](modules/kira/bam/README.md#public-docker-image),
+[intervals](modules/kira/intervals/README.md#public-docker-image) or
+[pairs](modules/kira/pairs/README.md#public-docker-image) Docker image.
 See the [smoke test](docs/publishing.md#release-checklist-for-the-selected-module)
 for a complete example.
 
@@ -337,13 +346,11 @@ The following commands and imports are for the remaining modules once
 their versions appear in the registry.
 
 ```sh
-nextflow module install kira/pairs -version 0.1.0
 nextflow module install kira/bm -version 0.1.0
 nextflow module install kira/cluster -version 0.1.0
 ```
 
 ```nextflow
-include { KIRA_PAIRS } from 'kira/pairs'
 include { KIRA_BM } from 'kira/bm'
 include { KIRA_CLUSTER } from 'kira/cluster'
 ```
