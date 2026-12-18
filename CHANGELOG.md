@@ -86,7 +86,7 @@
 - Add synthetic examples, CLI comparisons, cache recovery tests, a dedicated
   container and module selection in Make and CI.
 
-## kira/scg 0.1.1 (unreleased)
+## [kira/scg 0.1.1](https://registry.nextflow.io/modules/kira/scg@0.1.1) (2026-12-18)
 
 - Test nullable AnnData cell indices, feature indices and category labels.
 - Wrap kira-scg 0.5.2 for integrated analysis and standalone matrix QC.
