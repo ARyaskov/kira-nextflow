@@ -164,7 +164,7 @@ process KIRA_LS_ALIGNER {
     set -eo pipefail
     LS_VERSION=\$(kira_ls_aligner --version)
     export LS_VERSION
-    [[ "\$LS_VERSION" == 'kira-ls-aligner 0.10.0' ]] || { echo 'Expected kira-ls-aligner 0.10.0' >&2; exit 1; }
+    [[ "\$LS_VERSION" == 'kira-ls-aligner 0.10.1' ]] || { echo 'Expected kira-ls-aligner 0.10.1' >&2; exit 1; }
     export RAYON_NUM_THREADS=${task.cpus}
     for knob in "\${!KIRA_@}"; do unset "\$knob"; done
     shopt -s dotglob failglob

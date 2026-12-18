@@ -1,8 +1,8 @@
 $schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
 name: kira/ls-aligner
-version: 0.1.0
+version: 0.1.1
 kind: Process
-description: Build reference indexes, align reads and evaluate SAM placements with kira-ls-aligner 0.10.0.
+description: Build reference indexes, align reads and evaluate SAM placements with kira-ls-aligner 0.10.1.
 license: Apache-2.0
 keywords: [alignment, indexing, fastq, fasta, sam, bam, cram, paf, mapq]
 authors: [ARyaskov]
@@ -13,7 +13,7 @@ tools:
   - kira-ls-aligner:
       description: Short and long read aligner with placement evaluation.
       homepage: https://github.com/ARyaskov/kira-ls-aligner
-      documentation: https://github.com/ARyaskov/kira-ls-aligner/tree/v0.10.0
+      documentation: https://github.com/ARyaskov/kira-ls-aligner/tree/v0.10.1
       licence: [MIT]
 input:
   - - name: meta

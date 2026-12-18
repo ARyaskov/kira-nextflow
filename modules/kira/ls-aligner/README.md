@@ -1,9 +1,9 @@
 # kira/ls-aligner
 
 `KIRA_LS_ALIGNER` wraps the CPU build of
-[kira-ls-aligner 0.10.0](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.0).
+[kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1).
 Use Nextflow 26.10.8 or later. The executable is `kira_ls_aligner`
-with underscores. It reports `kira-ls-aligner 0.10.0`.
+with underscores. It reports `kira-ls-aligner 0.10.1`.
 
 ## Start with a reference and paired reads
 
@@ -11,7 +11,7 @@ From the repository root, run the [alignment workflow](../../../examples/ls-alig
 against the synthetic reference and reads.
 
 ```sh
-cargo install kira-ls-aligner --version '=0.10.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-ls-aligner --version '=0.10.1' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/ls-aligner -output-dir results/ls-aligner
 ```
@@ -44,7 +44,7 @@ workflow {
 }
 ```
 
-For [SOLID](../../../examples/ls-aligner/solid.nf), install `kira-bt 0.12.0`
+For [SOLID](../../../examples/ls-aligner/solid.nf), install `kira-bt 0.12.1`
 as well and run `nextflow run examples/ls-aligner/solid.nf -output-dir results/ls-solid`.
 Pass the index to `KIRA_BT` after the reads with `extra: ['aligner_index']`.
 Use `call: true` to enable calling. The SOLID report includes the index

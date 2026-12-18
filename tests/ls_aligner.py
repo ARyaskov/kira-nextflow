@@ -161,7 +161,7 @@ def probe(rows, label, cached=None, error=None):
         name = case_row["id"]
         task, = [row for row in trace if f"({name} (" in row["name"]]
         assert task["status"] == ("CACHED" if name in (cached or set()) else "COMPLETED"), task
-        assert f"PRIMARY {name} 42 {name}." in out and f"VERSION {name} kira-ls-aligner 0.10.0" in out
+        assert f"PRIMARY {name} 42 {name}." in out and f"VERSION {name} kira-ls-aligner 0.10.1" in out
         for label_name, expected in [("BAI", "Sorted"), ("ATTRIBUTION", "Eval"), ("CALIBRATION", "Eval")]:
             assert f"{label_name} {name} {str(name == expected).lower()}" in out, out
     print(f"{label}: {len(rows)} tasks, {len(cached or [])} cached", flush=True)
@@ -239,7 +239,7 @@ def examples(docker, solid):
         assert row[:5] == ["chrTest", "501", ".", "C", "G"]
     else:
         assert (root / "indexes/Reference.ls/Reference.kiraidx").is_file()
-        assert "Paired (batch 7) used kira-ls-aligner 0.10.0" in output
+        assert "Paired (batch 7) used kira-ls-aligner 0.10.1" in output
         for name in ("Paired", "Single"):
             sam = (root / f"alignments/{name}.ls/{name}.sam").read_text()
             check_placements(records(sam), name == "Paired", name)
@@ -251,7 +251,7 @@ def examples(docker, solid):
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == (2 if solid else 5)
         assert all("docker run" in script for script in scripts)
-        assert sum("kira-ls-aligner:0.10.0-local" in s for s in scripts) == (1 if solid else 5)
+        assert sum("kira-ls-aligner:0.10.1-local" in s for s in scripts) == (1 if solid else 5)
         assert Path("trace.tsv").read_text().count("COMPLETED") == len(scripts)
     print("Verified", "SOLID index handoff" if solid else "alignment example", "in Docker" if docker else "locally")
 

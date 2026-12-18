@@ -19,7 +19,7 @@ else ifeq ($(MODULE),kira/ls-aligner)
 TOOL := kira_ls_aligner
 PACKAGE := kira-ls-aligner
 VERSION_NAME := kira-ls-aligner
-VERSION := 0.10.0
+VERSION := 0.10.1
 INTEGRATION := tests/ls_aligner.py
 EXAMPLES := tests/ls_aligner.py --examples
 else ifeq ($(MODULE),kira/bam)

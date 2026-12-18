@@ -24,7 +24,7 @@ nextflow_process {
                 assert rows.collect { it[0] }.toSet() == [[id: 'Pair', batch: 7], [id: 'Single', batch: 8]].toSet()
                 rows.each { meta, value ->
                     if (channel == 'version') {
-                        assert value == 'kira-ls-aligner 0.10.0'
+                        assert value == 'kira-ls-aligner 0.10.1'
                     } else if (channel in ['attribution', 'calibration'] || (channel == 'bai' && meta.id == 'Single')) {
                         assert value == null
                     } else {
