@@ -105,7 +105,7 @@ process KIRA_SCG {
     set -e
     SCG_VERSION=\$(kira-scg --version)
     export SCG_VERSION
-    [[ "\$SCG_VERSION" == 'kira-scg 0.5.1' ]] || { echo 'Expected kira-scg 0.5.1' >&2; exit 1; }
+    [[ "\$SCG_VERSION" == 'kira-scg 0.5.2' ]] || { echo 'Expected kira-scg 0.5.2' >&2; exit 1; }
     shopt -s dotglob failglob
     ${mode == 'qc' ? "mkdir ${root}" : ''}
     kira-scg ${mode} --input source/* --threads ${task.cpus} ${outputs} ${args}

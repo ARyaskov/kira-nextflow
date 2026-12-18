@@ -25,7 +25,7 @@ nextflow_process {
                 assert rows.collect { it[0] }.toSet() == [analysis, qc].toSet()
                 rows.each { meta, value ->
                     if (name == 'version') {
-                        assert value == 'kira-scg 0.5.1'
+                        assert value == 'kira-scg 0.5.2'
                     } else if (name in common || (meta == analysis && name in full)) {
                         assert path(value).toString().contains("/${meta.id}.scg")
                         assert java.nio.file.Files.exists(path(value))

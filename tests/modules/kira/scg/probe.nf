@@ -10,8 +10,9 @@ workflow {
     def samples = [sample]
     if (params.scenario == 'valid') {
         def layer = tuple([id: 'Layer', batch: 77], 'qc', file('analysis.h5ad'), settings + [layer: 'counts'])
+        def nullable = tuple([id: 'Nullable', batch: 83], 'qc', file('nullable.h5ad'), settings + [layer: 'counts'])
         def analysis = [initial_min_genes: 0, initial_min_cells: 1, min_genes_exclusive: 0, max_mt_exclusive: 1, pca_components: 2, dims: '1:2', neighbors: 2, umap_neighbors: 3, seed: 77]
-        samples = [sample, layer, tuple([id: 'Full', batch: 11], 'analyze', matrix, analysis)]
+        samples = [sample, layer, nullable, tuple([id: 'Full', batch: 11], 'analyze', matrix, analysis)]
     }
     else if (params.scenario == 'unsafe') {
         samples = [tuple([id: '../oops'], 'qc', matrix, settings)]

@@ -37,7 +37,7 @@ def cells(path):
 
 def check_qc(folder):
     report = read(folder / "summary.json")
-    assert report["tool_version"] == "0.5.1"
+    assert report["tool_version"] == "0.5.2"
     assert report["before"] == {"n_cells": 6, "n_genes": 5, "nnz": 14}
     assert report["after"] == {"n_cells": 5, "n_genes": 5, "nnz": 12}
     rows = cells(folder / "cells.tsv")
@@ -51,7 +51,7 @@ def check_qc(folder):
 
 def check_analysis(folder):
     summary = read(folder / "summary.json")
-    assert (summary["version"], summary["cells"], summary["features"]) == ("0.5.1", 6, 5)
+    assert (summary["version"], summary["cells"], summary["features"]) == ("0.5.2", 6, 5)
     assert sum(summary["clusters"]) == 6
     assert read(folder / "pipeline_step.json")["stage"] == "analyze"
     assert read(folder / "config.json")["seed"] == 77
@@ -122,18 +122,19 @@ def probe(label, cached):
     output = run(*args, *(["-resume"] if cached else []))
     with open(label + ".tsv") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
-    assert len(rows) == 3, rows
-    for sample, batch in (("Full", 11), ("Probe", 42), ("Layer", 77)):
+    samples = {"Full": 11, "Probe": 42, "Layer": 77, "Nullable": 83}
+    assert len(rows) == len(samples), rows
+    for sample, batch in samples.items():
         row, = [r for r in rows if sample in r["name"]]
         assert row["status"] == ("CACHED" if sample in cached else "COMPLETED"), rows
-        assert f"{sample} {batch} kira-scg 0.5.1" in output, output
+        assert f"{sample} {batch} kira-scg 0.5.2" in output, output
         for part in ("markers", "umap", "details"):
             assert f"{sample} {part} {str(sample == 'Full').lower()}" in output, output
-    print(f"{label}: {len(cached)} cached, {3-len(cached)} completed", flush=True)
+    print(f"{label}: {len(cached)} cached, {len(samples)-len(cached)} completed", flush=True)
 
 
 def integration():
-    assert run("kira-scg", "--version").strip() == "kira-scg 0.5.1"
+    assert run("kira-scg", "--version").strip() == "kira-scg 0.5.2"
     shutil.copytree(ROOT / "modules/kira/scg", "modules/kira/scg", ignore=shutil.ignore_patterns(".module-info"))
     PROBE.parent.mkdir(parents=True)
     shutil.copyfile(ROOT / PROBE, PROBE)
@@ -150,12 +151,18 @@ def integration():
         (matrix / (part.name + ".gz")).write_bytes(gzip.compress(part.read_bytes(), mtime=0))
     run("kira-scg", "analyze", "--input", matrix, "--out", "direct", "--threads", "2", *ANALYSIS)
     shutil.copyfile("direct/analysis.h5ad", "analysis.h5ad")
+    shutil.copyfile(MEX.parent / "nullable.h5ad", "nullable.h5ad")
     probe("initial", set())
     full, = Path("work").glob("*/*/Full.scg")
     check_analysis(full)
     assert read(full / "config.json")["threads"] == 2
     compare(full, Path("direct"))
-    for sample, source, flags in (("Probe", matrix, []), ("Layer", "analysis.h5ad", ["--layer", "counts"])):
+    inputs = [
+        ("Probe", matrix, []),
+        ("Layer", "analysis.h5ad", ["--layer", "counts"]),
+        ("Nullable", "nullable.h5ad", ["--layer", "counts"]),
+    ]
+    for sample, source, flags in inputs:
         actual, = Path("work").glob(f"*/*/{sample}.scg")
         check_qc(actual)
         assert read(actual / "summary.json")["threads"] == 2
@@ -165,12 +172,13 @@ def integration():
             "--cell-qc-tsv", direct / "cells.tsv", "--export-h5ad", direct / "filtered.h5ad",
             "--threads", "2", *QC, *flags)
         compare(actual, direct)
-    probe("resume", {"Probe", "Layer", "Full"})
+    qc_ids = {sample for sample, _, _ in inputs}
+    probe("resume", qc_ids | {"Full"})
     (full / "pca/loadings.tsv").unlink()
-    probe("recovery", {"Probe", "Layer"})
+    probe("recovery", qc_ids)
     recovered, = [p for p in Path("work").glob("*/*/Full.scg") if (p / "pca/loadings.tsv").is_file()]
     (recovered / "markers/markers.tsv").unlink()
-    probe("marker-recovery", {"Probe", "Layer"})
+    probe("marker-recovery", qc_ids)
     failures = {
         "unsafe": "safe sample identifier", "mode": "Expected analyze or qc",
         "option": "Unsupported qc option", "argument": "nonnegative integer",
@@ -188,14 +196,14 @@ def examples(docker):
     if docker:
         command += ["-profile", "docker", "-with-trace", "trace.tsv"]
     output = run(*command)
-    assert "Screen (batch 8) used kira-scg 0.5.1" in output, output
-    assert "Atlas (batch 7) used kira-scg 0.5.1" in output, output
+    assert "Screen (batch 8) used kira-scg 0.5.2" in output, output
+    assert "Atlas (batch 7) used kira-scg 0.5.2" in output, output
     assert {p.name for p in Path("published").iterdir()} == {"Atlas.scg", "Screen.scg"}
     check_analysis(Path("published/Atlas.scg"))
     check_qc(Path("published/Screen.scg"))
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
-        assert len(scripts) == 2 and all("docker run" in s and "kira-scg:0.5.1-local" in s for s in scripts)
+        assert len(scripts) == 2 and all("docker run" in s and "kira-scg:0.5.2-local" in s for s in scripts)
         assert Path("trace.tsv").read_text().count("COMPLETED") == 2
     print("Both workflows published verified results", "in Docker" if docker else "locally")
 

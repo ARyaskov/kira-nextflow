@@ -1,6 +1,6 @@
-# kira/scg 0.1.0
+# kira/scg 0.1.1
 
-`KIRA_SCG` runs [kira-scg 0.5.1](https://github.com/ARyaskov/kira-scg/tree/v0.5.1)
+`KIRA_SCG` runs [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/tree/v0.5.2)
 on one count matrix per task. Use `analyze` for the integrated workflow
 or `qc` to filter a matrix and inspect individual cell decisions.
 Each command starts from the supplied counts. Running both is optional.
@@ -20,7 +20,9 @@ passes through unchanged.
 Supply a directory containing one 10x MEX bundle (plain or gzip), a
 Cell Ranger HDF5 file or an AnnData H5AD file. The MEX bundle needs
 `matrix.mtx`, `barcodes.tsv` and `features.tsv` or legacy `genes.tsv`.
-Stage the whole directory as one path. Use count data with known provenance.
+AnnData cell and feature indices and category dictionaries may use
+`nullable-string-array` encoding. Index and category labels must be present.
+Stage the whole MEX directory as one path. Use count data with known provenance.
 For AnnData with normalized X and original counts in `layers/counts`, pass
 `[layer: 'counts']`. A layer name alone does not establish the expression scale.
 
@@ -64,7 +66,7 @@ Unknown keys and raw command lines are rejected.
 
 Fractions range from zero to one. Do not set `umap_neighbors` when disabling
 UMAP. Enable count coercion only for verified integral counts. The two
-commands use different [filtering defaults](https://github.com/ARyaskov/kira-scg/blob/v0.5.1/docs/ANALYSIS.md).
+commands use different [filtering defaults](https://github.com/ARyaskov/kira-scg/blob/v0.5.2/docs/ANALYSIS.md).
 Standalone QC uses simultaneous masks. Analysis applies sequential filtering.
 The wrapper exposes a subset of CLI flags. Custom auxiliary files, plots,
 checkpoint replay and other subcommands are outside this interface.
@@ -93,7 +95,7 @@ upstream tree, including diagnostics and additional tables.
 | umap | `embedding/umap.tsv` unless disabled | null |
 | markers | `markers/markers.tsv` if contrasts were produced | null |
 | details | Record of additional analysis files listed below | null |
-| version | `kira-scg 0.5.1` | `kira-scg 0.5.1` |
+| version | `kira-scg 0.5.2` | `kira-scg 0.5.2` |
 
 The `details` record exposes `qc`, `retained`, `hvg`, `loadings`, `variance`,
 `diagnostics`, `scaling`, `neighbors`, `graph`, `clustering` and `annotations`.
