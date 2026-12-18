@@ -290,7 +290,7 @@ def examples(docker, aligner):
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == (5 if aligner else 6)
         assert all("docker run" in script for script in scripts)
-        assert sum("kira-bam:0.6.3-local" in s for s in scripts) == (4 if aligner else 6)
+        assert sum("kira-bam-nextflow:0.6.3-local" in s for s in scripts) == (4 if aligner else 6)
         assert Path("trace.tsv").read_text().count("COMPLETED") == len(scripts)
     print("Verified", "aligner handoff" if aligner else "BAM example", "in Docker" if docker else "locally")
 

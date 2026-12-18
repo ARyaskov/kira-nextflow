@@ -220,7 +220,7 @@ export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.1.sif"
 apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner-nextflow:0.10.1-local
 nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-aligner-apptainer
 export KIRA_BAM_SIF="$PWD/kira-bam-0.6.3.sif"
-apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.3-local
+apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam-nextflow:0.6.3-local
 nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
 export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0-full.sif"
 apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals:0.1.0-full-local

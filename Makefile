@@ -30,6 +30,7 @@ INTEGRATION := tests/ls_aligner.py
 EXAMPLES := tests/ls_aligner.py --examples
 else ifeq ($(MODULE),kira/bam)
 TOOL := kira-bam
+IMAGE_REPOSITORY := kira-bam-nextflow
 VERSION := 0.6.3
 INTEGRATION := tests/bam.py
 EXAMPLES := tests/bam.py --examples

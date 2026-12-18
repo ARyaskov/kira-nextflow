@@ -4,9 +4,10 @@ ADD --checksum=sha256:b4b4675da7f6d05d3ebbb8d489999bd0f8f948615f890ef2f13cab36b9
 RUN tar xzf bam.crate && cargo install --locked --jobs 2 --path kira-bam-0.6.3 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-bam" \
+LABEL org.opencontainers.image.title="kira-bam-nextflow" \
       org.opencontainers.image.version="0.6.3-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
+      org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3"
 # Nextflow uses ps when collecting task statistics.
 RUN printf '%s\n' 'deb http://snapshot.debian.org/archive/debian/20261215T000000Z/ trixie main' > /etc/apt/sources.list \
