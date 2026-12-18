@@ -1,13 +1,37 @@
-# kira/ls-aligner
+# kira/ls-aligner 0.1.1
 
 `KIRA_LS_ALIGNER` wraps the CPU build of
 [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1).
 Use Nextflow 26.10.8 or later. The executable is `kira_ls_aligner`
 with underscores. It reports `kira-ls-aligner 0.10.1`.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-ls-aligner-nextflow)
+provides `kira-ls-aligner 0.10.1` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-ls-aligner-nextflow:0.10.1-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_LS_ALIGNER {
+        container = 'ghcr.io/aryaskov/kira-ls-aligner-nextflow@sha256:a9cf2c305047290c8a96ccb896b0aa218dd411cca211898cda22fd5e2e7d282b'
+    }
+}
+```
+
 ## Start with a reference and paired reads
 
-From the repository root, run the [alignment workflow](../../../examples/ls-aligner/main.nf)
+Install the module with `nextflow module install kira/ls-aligner -version 0.1.1`.
+In the example below, use `from 'kira/ls-aligner'` in both imports and
+set `base` to your data directory. Adjust the FASTA and FASTQ filenames
+to match your inputs.
+The registry package contains the module, its metadata and this guide.
+
+From the repository root, run the [alignment workflow](https://github.com/ARyaskov/kira-nextflow/blob/main/examples/ls-aligner/main.nf)
 against the synthetic reference and reads.
 
 ```sh
@@ -44,7 +68,7 @@ workflow {
 }
 ```
 
-For [SOLID](../../../examples/ls-aligner/solid.nf), install `kira-bt 0.12.2`
+For [SOLID](https://github.com/ARyaskov/kira-nextflow/blob/main/examples/ls-aligner/solid.nf), install `kira-bt 0.12.2`
 as well and run `nextflow run examples/ls-aligner/solid.nf -output-dir results/ls-solid`.
 Pass the index to `KIRA_BT` after the reads with `extra: ['aligner_index']`.
 Use `call: true` to enable calling. The SOLID report includes the index
@@ -111,7 +135,7 @@ junction recovery on representative data before relying on it.
 
 ### Placement evaluation
 
-Use an independent TSV like [truth.tsv](../../../tests/fixtures/ls-aligner/truth.tsv)
+Use an independent TSV like [truth.tsv](https://github.com/ARyaskov/kira-nextflow/blob/main/tests/fixtures/ls-aligner/truth.tsv)
 with zero-based starts and mate segments 1 and 2 (0 for single reads).
 SAM positions are one-based. Without a TSV, `eval` expects origin
 coordinates encoded in the read name. Default tolerance is zero bases
