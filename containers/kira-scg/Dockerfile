@@ -10,7 +10,7 @@ ADD --checksum=sha256:f44fe882d4942802ee4e8906950cd89658b08c8c085b2a344759044a0d
 RUN tar xzf scg.crate && cargo install --locked --jobs 2 --path kira-scg-0.5.2 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-scg" \
+LABEL org.opencontainers.image.title="kira-scg-nextflow" \
       org.opencontainers.image.version="0.5.2-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2" \

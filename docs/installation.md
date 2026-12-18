@@ -205,7 +205,7 @@ export KIRA_QC_SIF="$PWD/kira-qc-0.5.1.sif"
 apptainer build "$KIRA_QC_SIF" docker-daemon://kira-qc-nextflow:0.5.1-local
 nextflow run examples/qc -profile apptainer --example paired -output-dir results/apptainer
 export KIRA_SCG_SIF="$PWD/kira-scg-0.5.2.sif"
-apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.2-local
+apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg-nextflow:0.5.2-local
 nextflow run examples/scg -profile apptainer --example both -output-dir results/scg-apptainer
 export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.2.sif"
 apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.2-local

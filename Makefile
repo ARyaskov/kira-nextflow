@@ -9,6 +9,7 @@ INTEGRATION := tests/integration.py
 EXAMPLES := tests/examples.py
 else ifeq ($(MODULE),kira/scg)
 TOOL := kira-scg
+IMAGE_REPOSITORY := kira-scg-nextflow
 VERSION := 0.5.2
 INTEGRATION := tests/scg.py
 EXAMPLES := tests/scg.py --examples
