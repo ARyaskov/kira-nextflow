@@ -1,8 +1,11 @@
 # kira/bt
 
-`KIRA_BT` runs [kira-bt 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1)
+`KIRA_BT` runs [kira-bt 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2)
 from the `kira-bio-tools` package. Use Nextflow 26.10.8 or later and make
 the executable available on the worker PATH. The process checks its version.
+
+The [Apache-2.0 license](https://github.com/ARyaskov/kira-bio-tools/blob/16bcefa09e1c60bf8bb0700eba509f125666ec97/LICENSE)
+and third-party notices ship in the image under `/usr/share/doc/kira-bio-tools/`.
 
 ## SOLID from FASTQ
 
@@ -147,7 +150,7 @@ The remaining modes have command-specific output formats.
 
 These are finite workflows for every top-level command in the pinned
 release. The wrapper exposes selected flags. With the synthetic SOLID
-BAM, `kira-bt samview -C` in 0.12.1 reports `missing reference sequence`.
+BAM, `kira-bt samview -C` in 0.12.2 reports `missing reference sequence`.
 For CRAM output pass the BAM and matching FASTA to
 [kira/bam](../bam/README.md) using `view` with
 `[format: 'cram', extra: ['reference']]`.
@@ -156,7 +159,7 @@ For CRAM output pass the BAM and matching FASTA to
 
 Each channel emits `(meta, value)`. Use `results` to publish the full
 `<id>.bt` directory and `primary` to pass the main file or directory to
-another task. `version` contains `kira-bt 0.12.1`. The following values
+another task. `version` contains `kira-bt 0.12.2`. The following values
 are null outside their applicable modes, except `store` which defaults
 to an empty list.
 

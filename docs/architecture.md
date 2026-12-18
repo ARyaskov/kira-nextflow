@@ -94,15 +94,14 @@ synthetic data. They do not measure biological accuracy or scalability.
 
 ## SOLID and variant processing
 
-The [0.12.1 release](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1)
-and the [crate](https://static.crates.io/crates/kira-bio-tools/kira-bio-tools-0.12.1.crate)
-identify [745e2cb](https://github.com/ARyaskov/kira-bio-tools/tree/745e2cb20a2cd56687a582932d4fea7734c19b10).
-The crate SHA-256 is `90a9a23d5811666e154d8f0ffddf8261c38000ada537983629f3b02abd05b18a`.
-The [manifest](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.1/Cargo.toml)
-declares MIT while [LICENSE](https://github.com/ARyaskov/kira-bio-tools/blob/v0.12.1/LICENSE)
-contains Apache-2.0. The local image retains the license and bundled notices.
-Clarify this discrepancy with upstream before redistributing the binary.
-The Nextflow wrapper uses this repository's Apache-2.0 license.
+The [kira-bio-tools 0.12.2 crate](https://crates.io/crates/kira-bio-tools/0.12.2)
+identifies [commit 16bcefa](https://github.com/ARyaskov/kira-bio-tools/tree/16bcefa09e1c60bf8bb0700eba509f125666ec97).
+The crate SHA-256 is `751c39038f7ca3058a72d2960dfdccea29423ac6a97ee5122acf71caf3dfa7db`.
+The [manifest](https://github.com/ARyaskov/kira-bio-tools/blob/16bcefa09e1c60bf8bb0700eba509f125666ec97/Cargo.toml)
+and [LICENSE](https://github.com/ARyaskov/kira-bio-tools/blob/16bcefa09e1c60bf8bb0700eba509f125666ec97/LICENSE)
+both specify Apache-2.0. The image includes the license in
+`/usr/share/doc/kira-bio-tools/copyright` and the third-party notices in
+`/usr/share/doc/kira-bio-tools/LICENSES/`.
 
 The SOLID lockfile includes kira-ls-aligner 0.10.1. Both tools embed
 kira-bam 0.6.2 as a library. The independent `kira/bam` process runs
@@ -114,7 +113,7 @@ SOLID uses the upstream pileup default unless the caller is explicitly enabled.
 The module disables the debugging BAM dump and ambient pileup overrides.
 Workers copy mutable job state before execution. A local reference replaces
 the preparation path in the private copy for the windows command.
-For `convert` the 0.12.1 CLI writes VCF on stdout even when given an output
+For `convert` the 0.12.2 CLI writes VCF on stdout even when given an output
 path and type. The wrapper captures VCF, checks for a header and uses `view`
 to encode compressed VCF or BCF. Tests decode the BCF and compare records.
 

@@ -75,11 +75,13 @@
   CRAM output, optional coordinate sorting, duplicate marking and BAI.
 - Add a CPU image, alignment tests and an example passing an index to SOLID.
 
-## kira/bt 0.1.1 (unreleased)
+## kira/bt 0.1.2 (unreleased)
 
 - Add SOLID from single or paired FASTQ, explicit calling, indexed output,
   provenance reports and finite alignment and coordinate jobs.
-- Wrap batch operations from kira-bio-tools 0.12.1 for variant processing,
+- Record the Apache-2.0 license from kira-bio-tools 0.12.2 in the module
+  metadata and image label. Keep the bundled third-party notices.
+- Wrap batch operations from kira-bio-tools 0.12.2 for variant processing,
   annotation, indexing, sample analysis, BAM and Zarr.
 - Add synthetic examples, CLI comparisons, cache recovery tests, a dedicated
   container and module selection in Make and CI.

@@ -63,7 +63,7 @@ to obtain the `kira-bt` executable. Use the [container build](../containers/kira
 for the exact source checksum and native build environment.
 
 ```sh
-cargo install kira-bio-tools --version '=0.12.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bio-tools --version '=0.12.2' --locked --jobs 2 --root "$PWD/.tools"
 kira-bt --version
 ```
 
@@ -201,8 +201,8 @@ nextflow run examples/qc -profile apptainer --example paired -output-dir results
 export KIRA_SCG_SIF="$PWD/kira-scg-0.5.2.sif"
 apptainer build "$KIRA_SCG_SIF" docker-daemon://kira-scg:0.5.2-local
 nextflow run examples/scg -profile apptainer --example both -output-dir results/scg-apptainer
-export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.1.sif"
-apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.1-local
+export KIRA_BT_SIF="$PWD/kira-bio-tools-0.12.2.sif"
+apptainer build "$KIRA_BT_SIF" docker-daemon://kira-bio-tools:0.12.2-local
 nextflow run examples/bt -profile apptainer --example both -output-dir results/bt-apptainer
 export KIRA_LS_ALIGNER_SIF="$PWD/kira-ls-aligner-0.10.1.sif"
 apptainer build "$KIRA_LS_ALIGNER_SIF" docker-daemon://kira-ls-aligner:0.10.1-local

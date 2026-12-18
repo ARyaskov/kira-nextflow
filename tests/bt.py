@@ -34,7 +34,7 @@ def case(mode, files, name=None, **options):
 
 
 def prepare():
-    assert run("kira-bt", "--version").strip() == "kira-bt 0.12.1"
+    assert run("kira-bt", "--version").strip() == "kira-bt 0.12.2"
     shutil.copytree(ROOT / "modules/kira/bt", "modules/kira/bt", ignore=shutil.ignore_patterns(".module-info"))
     shutil.copytree(DATA, ".", dirs_exist_ok=True)
     PROBE.parent.mkdir(parents=True)
@@ -115,7 +115,7 @@ def probe(rows, label, cached=None, error=None):
         row, = [r for r in trace if f"({key} (" in r["name"]]
         assert row["status"] == ("CACHED" if key in (cached or set()) else "COMPLETED"), row
         assert f"PRIMARY {key} {item['batch']} " in output, output
-        assert f"VERSION {key} kira-bt 0.12.1" in output, output
+        assert f"VERSION {key} kira-bt 0.12.2" in output, output
         assert f"REPORT {key} {str(item['mode'] == 'solid').lower()}" in output, output
         assert f"CSI {key} {str(key == 'Bgzf').lower()}" in output, output
         assert f"SIDECAR {key} {str(key in ('Zeta', 'region-index', 'Bgzf')).lower()}" in output, output
@@ -135,7 +135,7 @@ def solid(folder, paired, threads, compressed=False):
     sample = folder.stem
     vcf = folder / (sample + (".vcf.gz" if compressed else ".vcf"))
     report = json.loads((folder / "report.json").read_text())
-    assert report["provenance"]["kira_bt"] == "0.12.1"
+    assert report["provenance"]["kira_bt"] == "0.12.2"
     assert report["execution"]["threads"] == threads
     assert report["settings"]["sample"] == sample
     assert report["settings"]["caller"]["enabled"] == paired
@@ -290,11 +290,21 @@ def examples(docker):
         cmd += ["-profile", "docker_local", "-with-trace", "trace.tsv"]
     output = run(*cmd)
     for sample, batch in [("Zeta", 7), ("Alpha", 9)]:
-        assert f"{sample} (batch {batch}) used kira-bt 0.12.1" in output, output
+        assert f"{sample} (batch {batch}) used kira-bt 0.12.2" in output, output
         solid(Path("published") / f"{sample}.bt", sample == "Zeta", 1, sample == "Zeta")
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
-        assert len(scripts) == 2 and all("docker run" in s and "kira-bio-tools:0.12.1-local" in s for s in scripts)
+        image = "kira-bio-tools:0.12.2-local"
+        assert len(scripts) == 2 and all("docker run" in s and image in s for s in scripts)
+        label = run("docker", "image", "inspect", "--format",
+                    '{{index .Config.Labels "org.opencontainers.image.licenses"}}', image)
+        assert label.strip() == "Apache-2.0", label
+        inspect = ["docker", "run", "--rm", "--network", "none", image]
+        docs = "/usr/share/doc/kira-bio-tools"
+        license_text = run(*inspect, "cat", f"{docs}/copyright")
+        assert "Apache License" in license_text and "Version 2.0" in license_text
+        notices = run(*inspect, "ls", "-1", f"{docs}/LICENSES").splitlines()
+        assert {"bcftools-consensus.txt", "bcftools-indel.txt", "htslib-overlap.txt"} <= set(notices)
         assert Path("trace.tsv").read_text().count("COMPLETED") == 2
     else:
         for name in ("jobs", "variants"):

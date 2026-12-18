@@ -44,7 +44,7 @@ workflow {
 }
 ```
 
-For [SOLID](../../../examples/ls-aligner/solid.nf), install `kira-bt 0.12.1`
+For [SOLID](../../../examples/ls-aligner/solid.nf), install `kira-bt 0.12.2`
 as well and run `nextflow run examples/ls-aligner/solid.nf -output-dir results/ls-solid`.
 Pass the index to `KIRA_BT` after the reads with `extra: ['aligner_index']`.
 Use `call: true` to enable calling. The SOLID report includes the index

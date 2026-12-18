@@ -265,7 +265,7 @@ def btBatch(id, mode, count, opt, threads) {
             files = '-f "$2" "$1"'
         }
         if (mode == 'convert') {
-            // The 0.12.1 converter writes VCF to stdout even with -o and -O.
+            // The 0.12.2 converter writes VCF to stdout even with -o and -O.
             def target = format == 'vcf' ? "${out}.vcf" : 'converted.vcf'
             def encode = format == 'vcf' ? '' : "kira-bt view ${cpu} -O${formats[format]} -o ${out}.${format} converted.vcf"
             return [primary: "${id}.${format}", command: "convert ${flags} ${files} > ${target}", after: "grep -q '^#CHROM' ${target}\n${encode}"]
@@ -398,7 +398,7 @@ process KIRA_BT {
     set -eo pipefail
     BT_VERSION=\$(kira-bt --version)
     export BT_VERSION
-    [[ "\$BT_VERSION" == 'kira-bt 0.12.1' ]] || { echo 'Expected kira-bt 0.12.1' >&2; exit 1; }
+    [[ "\$BT_VERSION" == 'kira-bt 0.12.2' ]] || { echo 'Expected kira-bt 0.12.2' >&2; exit 1; }
     export RAYON_NUM_THREADS=${task.cpus}
     unset KIRA_SOLID_DUMP_BAM KIRA_NM_WEIGHT KIRA_INDEL_REALIGN
     shopt -s dotglob failglob

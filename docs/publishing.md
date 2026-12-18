@@ -9,9 +9,8 @@ The pipeline tag, module versions and container build numbers have
 independent release cycles. The launcher includes the module sources
 directly and can run before publication to the Nextflow module registry.
 
-1. Review the [BT license discrepancy](architecture.md#solid-and-variant-processing)
-   before distributing binaries, including CI artifacts. Keep the pipeline
-   version in `nextflow.config`, `tests/release.py` and the changelog in sync.
+1. Keep the pipeline version in `nextflow.config`, `tests/release.py` and
+   the changelog in sync.
 2. From a clean checkout run `make test-release`, `make test-launcher`
    and `make test-launcher-docker` with the pinned tools and local images.
    Confirm hosted CI on the exact candidate revision. The module matrix
@@ -58,7 +57,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | --- | --- | --- | --- |
 | kira/qc | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | `ghcr.io/aryaskov/kira-qc:0.5.1-1` | `publish kira/qc@0.1.1` |
 | kira/scg | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | `ghcr.io/aryaskov/kira-scg:0.5.2-1` | `publish kira/scg@0.1.1` |
-| kira/bt | [kira-bio-tools 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | `ghcr.io/aryaskov/kira-bio-tools:0.12.1-1` | `publish kira/bt@0.1.1` |
+| kira/bt | [kira-bio-tools 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2) | `ghcr.io/aryaskov/kira-bio-tools:0.12.2-1` | `publish kira/bt@0.1.2` |
 | kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
 | kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam:0.6.3-1` | `publish kira/bam@0.2.0` |
 | kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-2` | `publish kira/intervals@0.2.0` |
@@ -70,9 +69,9 @@ For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
 separately.
 
-Before distributing `kira-bio-tools`, resolve the [upstream license
-discrepancy](architecture.md#solid-and-variant-processing). Check the
-executable with `kira-bt --version`.
+For `kira/bt`, check the executable with `kira-bt --version`. Run
+`make container-test MODULE=kira/bt` to verify the Apache-2.0 image label,
+[license and bundled notices](architecture.md#solid-and-variant-processing).
 
 ## Release checklist for the selected module
 
@@ -188,7 +187,7 @@ assert path.with_name("filtered.h5ad").stat().st_size > 0'
 
 ## SOLID smoke test after publication
 
-Run from the checkout root with `kira-bt 0.12.1` on PATH. Check for
+Run from the checkout root with `kira-bt 0.12.2` on PATH. Check for
 integrity warnings and confirm the expected synthetic call and index.
 
 ```sh
@@ -197,7 +196,7 @@ integrity warnings and confirm the expected synthetic call and index.
   project="$(mktemp -d)"
   cp -R tests/fixtures/bt "$project/data"
   cd "$project"
-  nextflow module install kira/bt -version 0.1.1
+  nextflow module install kira/bt -version 0.1.2
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_BT } from 'kira/bt'

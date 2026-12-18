@@ -46,7 +46,7 @@ nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
 | --- | --- | --- | --- | --- | --- |
 | [kira/qc](modules/kira/qc/README.md) | KIRA_QC | 0.1.1 | [kira-qc 0.5.1](https://github.com/ARyaskov/kira-qc/releases/tag/v0.5.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/scg](modules/kira/scg/README.md) | KIRA_SCG | 0.1.1 | [kira-scg 0.5.2](https://github.com/ARyaskov/kira-scg/releases/tag/v0.5.2) | 26.10.8 | Local source, pending registry publication |
-| [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.1 | [kira-bt 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | 26.10.8 | Local source, pending registry publication |
+| [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.2 | [kira-bt 0.12.2](https://crates.io/crates/kira-bio-tools/0.12.2) | 26.10.8 | Local source, pending registry publication |
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | Local source, pending registry publication |
 | [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | Local source, pending registry publication |
@@ -238,7 +238,7 @@ Expect two retained contacts and one duplicate in
 ### SOLID and variant processing
 
 ```sh
-cargo install kira-bio-tools --version '=0.12.1' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-bio-tools --version '=0.12.2' --locked --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/bt --example both -output-dir results/bt
 nextflow run examples/bt/jobs.nf -output-dir results/bt-jobs
@@ -298,7 +298,7 @@ commands. For local use, include `'./modules/kira/qc'`,
 ```sh
 nextflow module install kira/qc -version 0.1.1
 nextflow module install kira/scg -version 0.1.1
-nextflow module install kira/bt -version 0.1.1
+nextflow module install kira/bt -version 0.1.2
 nextflow module install kira/ls-aligner -version 0.1.1
 nextflow module install kira/bam -version 0.2.0
 nextflow module install kira/intervals -version 0.2.0
@@ -366,5 +366,6 @@ Licensed under [Apache-2.0](LICENSE). The upstream executables
 [kira-biodata-manager](https://github.com/ARyaskov/kira-biodata-manager/blob/47c66da226d6c81c33ad04315f6e6ab753b65c9d/LICENSE),
 [kira-pairs](https://github.com/ARyaskov/kira-pairs/blob/7d7b1fa3d13a7b049103254c5d12450c3feb6302/LICENSE) and
 [kira-intervals](https://github.com/ARyaskov/kira-intervals/blob/338ec689803a2fe878cf93377e407467f570bebb6e4e9b18d0197e4baba2df1f/LICENSE) use MIT.
-See the [upstream license discrepancy](docs/architecture.md#solid-and-variant-processing)
-before redistributing `kira-bio-tools`.
+[kira-bio-tools 0.12.2](https://github.com/ARyaskov/kira-bio-tools/blob/16bcefa09e1c60bf8bb0700eba509f125666ec97/LICENSE)
+uses Apache-2.0. Its [container image](docs/architecture.md#solid-and-variant-processing)
+includes the upstream license and third-party notices.
