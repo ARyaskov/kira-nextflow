@@ -234,7 +234,7 @@ export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0-full.sif"
 apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals-nextflow:0.1.0-full-local
 nextflow run examples/intervals -profile apptainer -output-dir results/intervals-apptainer
 export KIRA_PAIRS_SIF="$PWD/kira-pairs-0.2.0.sif"
-apptainer build "$KIRA_PAIRS_SIF" docker-daemon://kira-pairs:0.2.0-local
+apptainer build "$KIRA_PAIRS_SIF" docker-daemon://kira-pairs-nextflow:0.2.0-local
 nextflow run examples/pairs -profile apptainer -output-dir results/pairs-apptainer
 export KIRA_BM_SIF="$PWD/kira-biodata-manager-0.4.0.sif"
 apptainer build "$KIRA_BM_SIF" docker-daemon://kira-biodata-manager:0.4.0-local

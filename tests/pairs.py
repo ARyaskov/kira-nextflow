@@ -187,7 +187,7 @@ def examples(docker):
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == 2
-        assert all("docker run" in s and "kira-pairs:0.2.0-local" in s for s in scripts)
+        assert all("docker run" in s and "kira-pairs-nextflow:0.2.0-local" in s for s in scripts)
     print("Verified process and select", "in Docker" if docker else "locally")
 
 

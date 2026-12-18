@@ -44,6 +44,7 @@ INTEGRATION := tests/intervals.py
 EXAMPLES := tests/intervals.py --examples
 else ifeq ($(MODULE),kira/pairs)
 TOOL := kira-pairs
+IMAGE_REPOSITORY := kira-pairs-nextflow
 VERSION := 0.2.0
 INTEGRATION := tests/pairs.py
 EXAMPLES := tests/pairs.py --examples

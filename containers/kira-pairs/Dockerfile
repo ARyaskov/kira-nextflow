@@ -5,9 +5,10 @@ RUN --mount=type=tmpfs,target=/scratch tar xzf pairs.crate \
     && CARGO_HOME=/scratch/cargo CARGO_TARGET_DIR=/scratch/target cargo install --locked --jobs 2 --path kira-pairs-0.2.0 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-pairs" \
+LABEL org.opencontainers.image.title="kira-pairs-nextflow" \
       org.opencontainers.image.version="0.2.0-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
+      org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-pairs/tree/7d7b1fa3d13a7b049103254c5d12450c3feb6302"
 # Nextflow uses ps when collecting task statistics.
 RUN printf '%s\n' 'deb http://snapshot.debian.org/archive/debian/20261215T000000Z/ trixie main' > /etc/apt/sources.list \
