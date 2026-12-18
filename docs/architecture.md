@@ -187,3 +187,26 @@ The [aligner example](../examples/bam/aligner.nf) checks a separate
 These small fixtures exercise file exchange and specific alignment
 properties. They do not measure whole-genome performance or validate
 all combinations of upstream parameters.
+
+## Interval processing and persistent queries
+
+The [published crate](https://static.crates.io/crates/kira-intervals/kira-intervals-0.1.0.crate)
+has SHA-256 `793d87abc56fcc666641a597e0fc7f427904f2799fcd847ff7c8df1329464e8e`.
+It contains no VCS metadata. Its `src` tree, original manifest and lockfile
+match [338ec68](https://github.com/ARyaskov/kira-intervals/tree/338ec689803a2fe878cf93377e407467f570bebb6e4e9b18d0197e4baba2df1f).
+The [image](../containers/kira-intervals/Dockerfile) checks the archive
+before installing its default features with Rust 1.100.1.
+
+The process keeps A and B in separate numbered staging directories and
+quotes regions as single shell arguments. Preserving a BED suffix after
+sorting allows the next reader to recognize BED6 strand information.
+The KINT index is a declared primary output, so consumers can reuse it
+through a channel. Empty overlaps and successful validation may produce
+zero bytes. The separate CLI diagnostics file records successful execution.
+
+The [integration tests](../tests/intervals.py) compare each supported mode
+with a direct invocation. They query both indexes instead of comparing
+stored source paths. Independent checks cover half-open boundaries,
+strand-sensitive overlaps, sequence extraction and per-sample counts.
+Resume checks delete one KINT file and another task's JSON report and
+verify the current channels and trace for selective recovery.

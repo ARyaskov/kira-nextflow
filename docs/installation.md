@@ -80,6 +80,14 @@ cargo install kira-bam --version '=0.6.3' --locked --jobs 2 --root "$PWD/.tools"
 kira-bam --version
 ```
 
+For `kira/intervals` use the default features and Rust 1.100.1. Workers
+need x86-64 with AVX2 or AArch64 with Advanced SIMD and at least 4 GiB RAM.
+
+```sh
+cargo install kira-intervals --version '=0.1.0' --locked --jobs 2 --root "$PWD/.tools"
+kira-intervals --version
+```
+
 Development tests require Python 3.10 or later (standard library only),
 Make and [nf-test 0.9.5](https://github.com/askimed/nf-test/releases/tag/v0.9.5).
 Keep the launcher and JAR together. When `htsfile` is already on PATH,
@@ -100,6 +108,7 @@ make check MODULE=kira/scg
 make check MODULE=kira/bt
 make check MODULE=kira/ls-aligner
 make check MODULE=kira/bam
+make check MODULE=kira/intervals
 make test-ls-solid
 make test-ls-bam
 ```
@@ -120,6 +129,7 @@ make container-build container-test MODULE=kira/scg
 make container-build container-test MODULE=kira/bt
 make container-build container-test MODULE=kira/ls-aligner
 make container-build container-test MODULE=kira/bam
+make container-build container-test MODULE=kira/intervals
 ```
 
 For a Linux host with Apptainer and the local Docker image, build a SIF and
@@ -143,6 +153,9 @@ nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-align
 export KIRA_BAM_SIF="$PWD/kira-bam-0.6.3.sif"
 apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.3-local
 nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
+export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0.sif"
+apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals:0.1.0-local
+nextflow run examples/intervals -profile apptainer -output-dir results/intervals-apptainer
 ```
 
 For cluster and cloud deployments, configure the executor, accessible

@@ -1,5 +1,13 @@
 # Changelog
 
+## kira/intervals 0.1.0 (unreleased)
+
+- Wrap 37 commands from the default kira-intervals 0.1.0 build and emit
+  the primary file, diagnostics, result directory and executable version.
+- Reuse a KINT index for overlap counts and region queries in the example.
+- Add CLI comparisons, resume and failure checks, a dedicated container,
+  execution profiles, CI coverage and registry preparation.
+
 ## kira/bam 0.2.0 (unreleased)
 
 - Support native BAQ, `redo_baq` and direct count output. Accept CRAM

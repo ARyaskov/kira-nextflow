@@ -23,7 +23,8 @@ Ordinary CI and dry runs use no registry credential.
 Use the same module in Make and both workflow dispatches. The checklist
 below uses `kira/qc` as the example. For the other modules, set
 `export MODULE=kira/scg`, `export MODULE=kira/bt`,
-`export MODULE=kira/ls-aligner` or `export MODULE=kira/bam`. Use the corresponding values
+`export MODULE=kira/ls-aligner`, `export MODULE=kira/bam` or
+`export MODULE=kira/intervals`. Use the corresponding values
 throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 
 | Module | Upstream release | Candidate image | Required confirmation |
@@ -33,6 +34,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/bt | [kira-bio-tools 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | `ghcr.io/aryaskov/kira-bio-tools:0.12.1-1` | `publish kira/bt@0.1.1` |
 | kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
 | kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam:0.6.3-1` | `publish kira/bam@0.2.0` |
+| kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-1` | `publish kira/intervals@0.1.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -240,6 +242,32 @@ workflow {
 NF
   nextflow run main.nf
   test "$(cat work/*/*/Smoke.bam-results/Smoke.txt)" = 6
+)
+```
+
+## Intervals smoke test after publication
+
+From the checkout root with `kira-intervals` on PATH, check the overlap
+counts in input order.
+
+```sh
+(
+  set -eu
+  project="$(mktemp -d)"
+  cp "tests/fixtures/intervals/a/loci set.bed" "$project/a.bed"
+  cp "tests/fixtures/intervals/b/loci set.bed" "$project/b.bed"
+  cd "$project"
+  nextflow module install kira/intervals -version 0.1.0
+  nextflow module list
+  cat > main.nf <<'NF'
+include { KIRA_INTERVALS } from 'kira/intervals'
+workflow {
+    KIRA_INTERVALS(tuple([id: 'Smoke'], 'intersect', [file('a.bed'), file('b.bed')], [report: 'count']))
+    KIRA_INTERVALS.out.primary.view()
+}
+NF
+  nextflow run main.nf
+  test "$(cut -f4 work/*/*/Smoke.intervals/Smoke.tsv | paste -sd ',' -)" = '2,1,0'
 )
 ```
 
