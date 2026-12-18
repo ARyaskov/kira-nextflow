@@ -5,7 +5,7 @@ RUN --mount=type=tmpfs,target=/scratch tar xzf bt.crate \
     && CARGO_HOME=/scratch/cargo CARGO_TARGET_DIR=/scratch/target cargo install --locked --jobs 2 --path kira-bio-tools-0.12.2 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-bio-tools" \
+LABEL org.opencontainers.image.title="kira-bio-tools-nextflow" \
       org.opencontainers.image.version="0.12.2-1" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
       org.opencontainers.image.licenses="Apache-2.0" \

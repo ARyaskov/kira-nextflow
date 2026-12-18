@@ -16,6 +16,7 @@ EXAMPLES := tests/scg.py --examples
 else ifeq ($(MODULE),kira/bt)
 TOOL := kira-bt
 PACKAGE := kira-bio-tools
+IMAGE_REPOSITORY := kira-bio-tools-nextflow
 VERSION := 0.12.2
 INTEGRATION := tests/bt.py
 EXAMPLES := tests/bt.py --examples

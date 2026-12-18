@@ -294,7 +294,7 @@ def examples(docker):
         solid(Path("published") / f"{sample}.bt", sample == "Zeta", 1, sample == "Zeta")
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
-        image = "kira-bio-tools:0.12.2-local"
+        image = "kira-bio-tools-nextflow:0.12.2-local"
         assert len(scripts) == 2 and all("docker run" in s and image in s for s in scripts)
         label = run("docker", "image", "inspect", "--format",
                     '{{index .Config.Labels "org.opencontainers.image.licenses"}}', image)
