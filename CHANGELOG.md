@@ -1,5 +1,13 @@
 # Changelog
 
+## kira/intervals 0.2.0 (unreleased)
+
+- Enable `alignment` and `bigwig` in the locked kira-intervals 0.1.0 build.
+- Support `fetch`, `signal`, `bamtobed`, `bedtobam` and `multicov`, completing
+  coverage of all 42 subcommands. Stage native indexes and FASTA sidecars.
+- Add a synthetic tracks workflow, CLI comparisons and BAM cache recovery.
+  Use the full local container tag and image build 2 for this feature set.
+
 ## kira/intervals 0.1.0 (unreleased)
 
 - Wrap 37 commands from the default kira-intervals 0.1.0 build and emit

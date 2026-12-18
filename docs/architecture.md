@@ -195,7 +195,17 @@ has SHA-256 `793d87abc56fcc666641a597e0fc7f427904f2799fcd847ff7c8df1329464e8e`.
 It contains no VCS metadata. Its `src` tree, original manifest and lockfile
 match [338ec68](https://github.com/ARyaskov/kira-intervals/tree/338ec689803a2fe878cf93377e407467f570bebb6e4e9b18d0197e4baba2df1f).
 The [image](../containers/kira-intervals/Dockerfile) checks the archive
-before installing its default features with Rust 1.100.1.
+before installing the default compression support plus `alignment` and
+`bigwig` with Rust 1.100.1. The separate local image tag and SIF filename
+avoid resolving a default-only build with the same upstream version.
+
+The native fetch reader discovers sidecars adjacent to its input. The
+module declares all files as inputs so changing an index invalidates the
+cache. Task-local links supply the expected names without modifying the
+input directories. BAM and CRAM yield SAM, VCF and BCF yield VCF, and
+variant projection yields BED. Output headers default to enabled so SAM
+consumers retain the reference dictionary. The [tracks example](../examples/intervals/tracks.nf)
+also passes BAM directly from `bedtobam` to `bamtobed` and `multicov`.
 
 The process keeps A and B in separate numbered staging directories and
 quotes regions as single shell arguments. Preserving a BED suffix after
@@ -208,5 +218,6 @@ The [integration tests](../tests/intervals.py) compare each supported mode
 with a direct invocation. They query both indexes instead of comparing
 stored source paths. Independent checks cover half-open boundaries,
 strand-sensitive overlaps, sequence extraction and per-sample counts.
-Resume checks delete one KINT file and another task's JSON report and
-verify the current channels and trace for selective recovery.
+The synthetic BigWig distinguishes missing bases from zero signal.
+Resume checks delete a KINT file, a BAM file and a JSON report from
+different tasks and verify selective recovery through channels and trace.

@@ -11,7 +11,7 @@ workflow chooses where to run and publish tasks.
 | [kira/bt](modules/kira/bt/README.md) | KIRA_BT | 0.1.1 | [kira-bt 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/ls-aligner](modules/kira/ls-aligner/README.md) | KIRA_LS_ALIGNER | 0.1.1 | [kira_ls_aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | 26.10.8 | Local source, pending registry publication |
 | [kira/bam](modules/kira/bam/README.md) | KIRA_BAM | 0.2.0 | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | 26.10.8 | Local source, pending registry publication |
-| [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.1.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | Local source, pending registry publication |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
@@ -99,7 +99,7 @@ and index statistics. See [kira/bam](modules/kira/bam/README.md) for all
 ### Interval joins and regional queries
 
 ```sh
-cargo install kira-intervals --version '=0.1.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-intervals --version '=0.1.0' --locked --features alignment,bigwig --jobs 2 --root "$PWD/.tools"
 export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/intervals -output-dir results/intervals
 ```
@@ -107,8 +107,17 @@ nextflow run examples/intervals -output-dir results/intervals
 The [example](examples/intervals/main.nf) builds one KINT index and passes
 it to both a count task and a regional query. The last column of
 `results/intervals/Counts.intervals/Counts.tsv` should contain 2, 1 and 0.
-See [kira/intervals](modules/kira/intervals/README.md) for the 37 commands,
+See [kira/intervals](modules/kira/intervals/README.md) for all 42 commands,
 ordered inputs and report options.
+
+The [tracks example](examples/intervals/tracks.nf) converts BED to BAM,
+decodes it and measures coverage. It also reads a BigWig and queries an
+indexed VCF. Generate its small inputs with Python 3.10 or later.
+
+```sh
+python3 examples/intervals/fixtures.py work/example-tracks
+nextflow run examples/intervals/tracks.nf --inputs work/example-tracks -output-dir results/tracks
+```
 
 ### SOLID and variant processing
 
@@ -169,7 +178,7 @@ nextflow module install kira/scg -version 0.1.1
 nextflow module install kira/bt -version 0.1.1
 nextflow module install kira/ls-aligner -version 0.1.1
 nextflow module install kira/bam -version 0.2.0
-nextflow module install kira/intervals -version 0.1.0
+nextflow module install kira/intervals -version 0.2.0
 ```
 
 ```nextflow

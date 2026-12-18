@@ -34,7 +34,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/bt | [kira-bio-tools 0.12.1](https://github.com/ARyaskov/kira-bio-tools/releases/tag/v0.12.1) | `ghcr.io/aryaskov/kira-bio-tools:0.12.1-1` | `publish kira/bt@0.1.1` |
 | kira/ls-aligner | [kira-ls-aligner 0.10.1](https://github.com/ARyaskov/kira-ls-aligner/releases/tag/v0.10.1) | `ghcr.io/aryaskov/kira-ls-aligner:0.10.1-1` | `publish kira/ls-aligner@0.1.1` |
 | kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam:0.6.3-1` | `publish kira/bam@0.2.0` |
-| kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-1` | `publish kira/intervals@0.1.0` |
+| kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals:0.1.0-2` | `publish kira/intervals@0.2.0` |
 
 For `kira/ls-aligner` the executable is `kira_ls_aligner`. The version
 string uses hyphens. Query `make -s tool-name` and `make -s tool-version`
@@ -247,26 +247,34 @@ NF
 
 ## Intervals smoke test after publication
 
-From the checkout root with `kira-intervals` on PATH, check the overlap
-counts in input order.
+Use the `alignment,bigwig` build of `kira-intervals` on PATH. Run
+`make container-test MODULE=kira/intervals` against the release candidate
+before checking the installed module from the checkout root.
 
 ```sh
 (
   set -eu
   project="$(mktemp -d)"
+  python3 examples/intervals/fixtures.py "$project/tracks"
   cp "tests/fixtures/intervals/a/loci set.bed" "$project/a.bed"
   cp "tests/fixtures/intervals/b/loci set.bed" "$project/b.bed"
   cd "$project"
-  nextflow module install kira/intervals -version 0.1.0
+  nextflow module install kira/intervals -version 0.2.0
   nextflow module list
   cat > main.nf <<'NF'
 include { KIRA_INTERVALS } from 'kira/intervals'
+include { KIRA_INTERVALS as SIGNAL } from 'kira/intervals'
+include { KIRA_INTERVALS as FETCH } from 'kira/intervals'
 workflow {
+    SIGNAL(tuple([id: 'Signal'], 'signal', [file('tracks/regions.bed'), file('tracks/track.bw')], [:]))
+    FETCH(tuple([id: 'Calls'], 'fetch', [file('tracks/calls.vcf.gz'), file('tracks/calls.vcf.gz.tbi')], [region: 'chr1:0-5', project: true]))
     KIRA_INTERVALS(tuple([id: 'Smoke'], 'intersect', [file('a.bed'), file('b.bed')], [report: 'count']))
     KIRA_INTERVALS.out.primary.view()
 }
 NF
   nextflow run main.nf
+  test "$(head -n1 work/*/*/Signal.intervals/Signal.tsv | cut -f4)" = 4
+  test "$(cut -f2 work/*/*/Calls.intervals/Calls.bed)" = 2
   test "$(cut -f4 work/*/*/Smoke.intervals/Smoke.tsv | paste -sd ',' -)" = '2,1,0'
 )
 ```

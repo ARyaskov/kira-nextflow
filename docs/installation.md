@@ -80,11 +80,11 @@ cargo install kira-bam --version '=0.6.3' --locked --jobs 2 --root "$PWD/.tools"
 kira-bam --version
 ```
 
-For `kira/intervals` use the default features and Rust 1.100.1. Workers
+For `kira/intervals` enable `alignment,bigwig` with Rust 1.100.1. Workers
 need x86-64 with AVX2 or AArch64 with Advanced SIMD and at least 4 GiB RAM.
 
 ```sh
-cargo install kira-intervals --version '=0.1.0' --locked --jobs 2 --root "$PWD/.tools"
+cargo install kira-intervals --version '=0.1.0' --locked --features alignment,bigwig --jobs 2 --root "$PWD/.tools"
 kira-intervals --version
 ```
 
@@ -153,8 +153,8 @@ nextflow run examples/ls-aligner -profile apptainer -output-dir results/ls-align
 export KIRA_BAM_SIF="$PWD/kira-bam-0.6.3.sif"
 apptainer build "$KIRA_BAM_SIF" docker-daemon://kira-bam:0.6.3-local
 nextflow run examples/bam -profile apptainer -output-dir results/bam-apptainer
-export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0.sif"
-apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals:0.1.0-local
+export KIRA_INTERVALS_SIF="$PWD/kira-intervals-0.1.0-full.sif"
+apptainer build "$KIRA_INTERVALS_SIF" docker-daemon://kira-intervals:0.1.0-full-local
 nextflow run examples/intervals -profile apptainer -output-dir results/intervals-apptainer
 ```
 
