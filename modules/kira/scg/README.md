@@ -9,6 +9,24 @@ Requires Nextflow 26.10.8 or later, Bash and a pinned executable built with
 the default features, including HDF5 and threads. Configure the execution
 environment in the calling pipeline. This module has no default image.
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-scg-nextflow)
+provides `kira-scg 0.5.2` for Linux AMD64 and ARM64. The release tag is
+`ghcr.io/aryaskov/kira-scg-nextflow:0.5.2-1`. To pin both architectures to the
+verified manifest list, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_SCG {
+        container = 'ghcr.io/aryaskov/kira-scg-nextflow@sha256:cf37e01d085a1ff93fd17ee02dcf9ee62a44d04a0cad1e5ecd5c36a93d66ac22'
+    }
+}
+```
+
 ## Input
 
 Pass one `tuple(meta: Map, mode: String, matrix: Path, options: Map)` per
@@ -40,7 +58,7 @@ workflow {
 }
 ```
 
-After registry publication and installation, use
+After registry installation, use
 `include { KIRA_SCG } from 'kira/scg'`. The equivalent direct commands follow.
 
 ```sh
