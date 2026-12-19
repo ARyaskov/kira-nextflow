@@ -50,7 +50,7 @@ nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
 | [kira/intervals](modules/kira/intervals/README.md) | KIRA_INTERVALS | 0.2.0 | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/intervals@0.2.0) |
 | [kira/pairs](modules/kira/pairs/README.md) | KIRA_PAIRS | 0.1.0 | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/pairs@0.1.0) |
 | [kira/bm](modules/kira/bm/README.md) | KIRA_BM | 0.1.0 | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/bm@0.1.0) |
-| [kira/cluster](modules/kira/cluster/README.md) | KIRA_CLUSTER | 0.1.0 | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | 26.10.8 | Local source, pending registry publication |
+| [kira/cluster](modules/kira/cluster/README.md) | KIRA_CLUSTER | 0.1.0 | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | 26.10.8 | [Published](https://registry.nextflow.io/modules/kira/cluster@0.1.0) |
 
 Use `kira/qc` for single, paired or interleaved FASTQ files. Use `kira/scg`
 for full single-cell analysis or quality control of count matrices. Use
@@ -298,8 +298,9 @@ Install [kira/qc 0.1.1](https://registry.nextflow.io/modules/kira/qc@0.1.1),
 [kira/ls-aligner 0.1.1](https://registry.nextflow.io/modules/kira/ls-aligner@0.1.1),
 [kira/bam 0.2.0](https://registry.nextflow.io/modules/kira/bam@0.2.0),
 [kira/intervals 0.2.0](https://registry.nextflow.io/modules/kira/intervals@0.2.0),
-[kira/pairs 0.1.0](https://registry.nextflow.io/modules/kira/pairs@0.1.0) or
-[kira/bm 0.1.0](https://registry.nextflow.io/modules/kira/bm@0.1.0) in a separate Nextflow project.
+[kira/pairs 0.1.0](https://registry.nextflow.io/modules/kira/pairs@0.1.0),
+[kira/bm 0.1.0](https://registry.nextflow.io/modules/kira/bm@0.1.0) or
+[kira/cluster 0.1.0](https://registry.nextflow.io/modules/kira/cluster@0.1.0) in a separate Nextflow project.
 Use the install command and import for each module you need.
 
 ```sh
@@ -311,6 +312,7 @@ nextflow module install kira/bam -version 0.2.0
 nextflow module install kira/intervals -version 0.2.0
 nextflow module install kira/pairs -version 0.1.0
 nextflow module install kira/bm -version 0.1.0
+nextflow module install kira/cluster -version 0.1.0
 nextflow module list
 ```
 
@@ -323,40 +325,32 @@ include { KIRA_BAM } from 'kira/bam'
 include { KIRA_INTERVALS } from 'kira/intervals'
 include { KIRA_PAIRS } from 'kira/pairs'
 include { KIRA_BM } from 'kira/bm'
+include { KIRA_CLUSTER } from 'kira/cluster'
 ```
 
 Put `kira-qc 0.5.1`, `kira-scg 0.5.2`, `kira-bt 0.12.2`,
 `kira_ls_aligner 0.10.1`, `kira-bam 0.6.3`, `kira-intervals 0.1.0`
-(with `alignment,bigwig`), `kira-pairs 0.2.0` or `kira-bm 0.4.0` (with
-Python 3.10+) on the worker PATH,
-or configure the public [QC](modules/kira/qc/README.md#public-docker-image),
+(with `alignment,bigwig`), `kira-pairs 0.2.0`, `kira-bm 0.4.0` or
+`kira-cluster 0.3.0` on the worker PATH. BM and cluster also need
+Python 3.10+. For containerized runs, configure the public
+[QC](modules/kira/qc/README.md#public-docker-image),
 [SCG](modules/kira/scg/README.md#public-docker-image),
 [BT](modules/kira/bt/README.md#public-docker-image),
 [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image),
 [BAM](modules/kira/bam/README.md#public-docker-image),
 [intervals](modules/kira/intervals/README.md#public-docker-image),
-[pairs](modules/kira/pairs/README.md#public-docker-image) or
-[BM](modules/kira/bm/README.md#public-docker-image) Docker image.
+[pairs](modules/kira/pairs/README.md#public-docker-image),
+[BM](modules/kira/bm/README.md#public-docker-image) or
+[cluster](modules/kira/cluster/README.md#public-docker-image) Docker image.
 See the [smoke test](docs/publishing.md#release-checklist-for-the-selected-module)
 for a complete example.
 
-### Local sources and pending releases
+### Local sources
 
 For local use, include `'./modules/kira/qc'`,
 `'./modules/kira/scg'`, `'./modules/kira/bt'`, `'./modules/kira/ls-aligner'`,
 `'./modules/kira/bam'`, `'./modules/kira/intervals'`, `'./modules/kira/pairs'`,
 `'./modules/kira/bm'` or `'./modules/kira/cluster'` in a root-level script.
-
-The following command and import apply to the remaining module once its
-version appears in the registry.
-
-```sh
-nextflow module install kira/cluster -version 0.1.0
-```
-
-```nextflow
-include { KIRA_CLUSTER } from 'kira/cluster'
-```
 
 ## Development
 

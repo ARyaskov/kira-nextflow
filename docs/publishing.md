@@ -59,6 +59,18 @@ and AMD64 ran under emulation. All four launcher workflows passed with the
 public images, including data import followed by variant analysis. Use a
 new module version for future changes.
 
+[kira/cluster 0.1.0](https://registry.nextflow.io/modules/kira/cluster@0.1.0)
+was published from the local Nextflow CLI on 2026-12-19. The registry
+bundle SHA-256 is `f421e3dda44fd279b57ef097e3a9e19f1c8563757fe07205d8154cf2b4173009`.
+A clean installation included the required Python helper and passed all
+eight commands with the native binary and public image, including portable
+index creation, updating, tuning, search and a local HTTP stub response.
+ARM64 ran natively and AMD64 ran under emulation. Use a new module version
+for future changes.
+
+All nine modules and their matching AMD64 and ARM64 image manifests are
+public. The pipeline release has its own checklist below.
+
 ## Pipeline v0.1.0
 
 The pipeline tag, module versions and container build numbers have
@@ -127,8 +139,9 @@ The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`),
 [LS aligner image](../modules/kira/ls-aligner/README.md#public-docker-image) (`0.10.1-1`),
 [BAM image](../modules/kira/bam/README.md#public-docker-image) (`0.6.3-1`),
 [intervals image](../modules/kira/intervals/README.md#public-docker-image) (`0.1.0-2`),
-[pairs image](../modules/kira/pairs/README.md#public-docker-image) (`0.2.0-1`)
-and [BM image](../modules/kira/bm/README.md#public-docker-image) (`0.4.0-1`)
+[pairs image](../modules/kira/pairs/README.md#public-docker-image) (`0.2.0-1`),
+[BM image](../modules/kira/bm/README.md#public-docker-image) (`0.4.0-1`)
+and [cluster image](../modules/kira/cluster/README.md#public-docker-image) (`0.3.0-1`)
 are public. Their release and architecture tags are already in use.
 When reusing the same image, skip the container upload and verify it
 in step 5. Use a new build number for any replacement image.

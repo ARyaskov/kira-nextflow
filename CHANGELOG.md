@@ -18,7 +18,7 @@
 - Add a combined example, cross-tool checks, cache recovery tests and
   a CI job that reuses the executables from the module checks.
 
-## kira/cluster 0.1.0 (unreleased)
+## [kira/cluster 0.1.0](https://registry.nextflow.io/modules/kira/cluster@0.1.0) (2026-12-19)
 
 - Add all eight kira-cluster 0.3.0 commands, four cluster formats and a
   one-request loopback probe for the experimental server.
