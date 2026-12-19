@@ -5,8 +5,9 @@ RUN --mount=type=tmpfs,target=/scratch tar xzf bm.crate \
     && CARGO_HOME=/scratch/cargo CARGO_TARGET_DIR=/scratch/target cargo install --locked --jobs 2 --path kira-biodata-manager-0.4.0 --root /out
 
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-LABEL org.opencontainers.image.title="kira-biodata-manager" \
+LABEL org.opencontainers.image.title="kira-biodata-manager-nextflow" \
       org.opencontainers.image.version="0.4.0-1" \
+      org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.source="https://github.com/ARyaskov/kira-nextflow" \
       org.opencontainers.image.url="https://github.com/ARyaskov/kira-biodata-manager/tree/47c66da226d6c81c33ad04315f6e6ab753b65c9d"
 # Nextflow uses ps when collecting task statistics.

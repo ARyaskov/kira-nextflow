@@ -109,7 +109,7 @@ throughout steps 1 to 10 and run the matching smoke test for steps 11 and 12.
 | kira/bam | [kira-bam 0.6.3](https://github.com/ARyaskov/kira-bam/releases/tag/v0.6.3) | `ghcr.io/aryaskov/kira-bam-nextflow:0.6.3-1` | `publish kira/bam@0.2.0` |
 | kira/intervals | [kira-intervals 0.1.0](https://crates.io/crates/kira-intervals/0.1.0) | `ghcr.io/aryaskov/kira-intervals-nextflow:0.1.0-2` | `publish kira/intervals@0.2.0` |
 | kira/pairs | [kira-pairs 0.2.0](https://crates.io/crates/kira-pairs/0.2.0) | `ghcr.io/aryaskov/kira-pairs-nextflow:0.2.0-1` | `publish kira/pairs@0.1.0` |
-| kira/bm | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | `ghcr.io/aryaskov/kira-biodata-manager:0.4.0-1` | `publish kira/bm@0.1.0` |
+| kira/bm | [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0) | `ghcr.io/aryaskov/kira-biodata-manager-nextflow:0.4.0-1` | `publish kira/bm@0.1.0` |
 | kira/cluster | [kira-cluster 0.3.0](https://crates.io/crates/kira-cluster/0.3.0) | `ghcr.io/aryaskov/kira-cluster:0.3.0-1` | `publish kira/cluster@0.1.0` |
 
 The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`),

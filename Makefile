@@ -51,6 +51,7 @@ EXAMPLES := tests/pairs.py --examples
 else ifeq ($(MODULE),kira/bm)
 TOOL := kira-bm
 PACKAGE := kira-biodata-manager
+IMAGE_REPOSITORY := kira-biodata-manager-nextflow
 VERSION := 0.4.0
 INTEGRATION := tests/bm.py
 EXAMPLES := tests/bm.py --examples

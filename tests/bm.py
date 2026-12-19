@@ -295,7 +295,7 @@ def examples(docker):
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == 4
-        assert all("docker run" in s and "kira-biodata-manager:0.4.0-local" in s for s in scripts)
+        assert all("docker run" in s and "kira-biodata-manager-nextflow:0.4.0-local" in s for s in scripts)
     print("Verified both mates through the exported samplesheet", "in Docker" if docker else "locally")
 
 
