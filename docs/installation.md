@@ -246,7 +246,7 @@ export KIRA_BM_SIF="$PWD/kira-biodata-manager-0.4.0.sif"
 apptainer build "$KIRA_BM_SIF" docker-daemon://kira-biodata-manager-nextflow:0.4.0-local
 nextflow run examples/bm -profile apptainer -output-dir results/bm-apptainer
 export KIRA_CLUSTER_SIF="$PWD/kira-cluster-0.3.0.sif"
-apptainer build "$KIRA_CLUSTER_SIF" docker-daemon://kira-cluster:0.3.0-local
+apptainer build "$KIRA_CLUSTER_SIF" docker-daemon://kira-cluster-nextflow:0.3.0-local
 nextflow run examples/cluster -profile apptainer -output-dir results/cluster-apptainer
 ```
 

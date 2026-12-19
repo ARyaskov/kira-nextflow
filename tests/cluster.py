@@ -223,7 +223,7 @@ def examples(docker):
     if docker:
         scripts = [p.read_text() for p in Path("work").glob("*/*/.command.run")]
         assert len(scripts) == 9
-        assert all("docker run" in s and "kira-cluster:0.3.0-local" in s for s in scripts)
+        assert all("docker run" in s and "kira-cluster-nextflow:0.3.0-local" in s for s in scripts)
     else:
         assert verify_index(root / "index", 2) == info
     print("Verified all eight commands", "in Docker" if docker else "locally")

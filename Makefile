@@ -57,6 +57,7 @@ INTEGRATION := tests/bm.py
 EXAMPLES := tests/bm.py --examples
 else ifeq ($(MODULE),kira/cluster)
 TOOL := kira-cluster
+IMAGE_REPOSITORY := kira-cluster-nextflow
 VERSION := 0.3.0
 INTEGRATION := tests/cluster.py
 EXAMPLES := tests/cluster.py --examples
