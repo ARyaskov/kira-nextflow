@@ -1,5 +1,18 @@
 # Changelog
 
+## Nextflow Registry workflow update for kira-nextflow 0.1.0
+
+- Publish four standalone Workflow modules at version 0.1.0:
+  [kira/alignment-qc](https://registry.nextflow.io/modules/kira/alignment-qc@0.1.0),
+  [kira/variant-analysis](https://registry.nextflow.io/modules/kira/variant-analysis@0.1.0),
+  [kira/hic](https://registry.nextflow.io/modules/kira/hic@0.1.0) and
+  [kira/data-import](https://registry.nextflow.io/modules/kira/data-import@0.1.0).
+- Run each workflow directly with `nextflow module run`, with pinned process
+  dependencies and public GHCR images selected automatically. The workflows
+  retain CSV samplesheets, JSON parameters, output layout and cache recovery.
+- Verify all four public workflow bundles and Docker runs from a fresh
+  launch directory. See the [Registry quick start](README.md#run-directly-from-the-nextflow-registry).
+
 ## [kira-nextflow 0.1.0](https://github.com/ARyaskov/kira-nextflow/releases/tag/v0.1.0) (2026-12-19)
 
 - Launch one of four workflows from the repository root with a validated
