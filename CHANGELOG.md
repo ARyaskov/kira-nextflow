@@ -26,7 +26,7 @@
 - Add a CPU image, an end-to-end example and checks for CLI parity,
   changed database generations, relocation and partial cache recovery.
 
-## kira/bm 0.1.0 (unreleased)
+## [kira/bm 0.1.0](https://registry.nextflow.io/modules/kira/bm@0.1.0) (2026-12-19)
 
 - Support all 21 commands of kira-biodata-manager 0.4.0, including
   both bundle operations, mirror settings and eight export targets.

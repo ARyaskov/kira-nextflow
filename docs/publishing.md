@@ -50,6 +50,15 @@ and the public Docker image. The Hi-C workflow passed with the public BAM
 and pairs images at 100 bp and 500 bp. ARM64 ran natively and AMD64 ran
 under emulation. Use a new module version for future changes.
 
+[kira/bm 0.1.0](https://registry.nextflow.io/modules/kira/bm@0.1.0)
+was published from the local Nextflow CLI on 2026-12-19. The registry
+bundle SHA-256 is `10845224ace8213c75ffe42879105e0e57ec4815cdd145d8bd58af69b301e7aa`.
+A clean installation passed verification, samplesheet export and statistics
+for both mates with the native binary and public image. ARM64 ran natively
+and AMD64 ran under emulation. All four launcher workflows passed with the
+public images, including data import followed by variant analysis. Use a
+new module version for future changes.
+
 ## Pipeline v0.1.0
 
 The pipeline tag, module versions and container build numbers have
@@ -116,8 +125,10 @@ The [QC image](../modules/kira/qc/README.md#public-docker-image) (`0.5.1-1`),
 [SCG image](../modules/kira/scg/README.md#public-docker-image) (`0.5.2-1`),
 [BT image](../modules/kira/bt/README.md#public-docker-image) (`0.12.2-1`),
 [LS aligner image](../modules/kira/ls-aligner/README.md#public-docker-image) (`0.10.1-1`),
-[BAM image](../modules/kira/bam/README.md#public-docker-image) (`0.6.3-1`)
-and [intervals image](../modules/kira/intervals/README.md#public-docker-image) (`0.1.0-2`)
+[BAM image](../modules/kira/bam/README.md#public-docker-image) (`0.6.3-1`),
+[intervals image](../modules/kira/intervals/README.md#public-docker-image) (`0.1.0-2`),
+[pairs image](../modules/kira/pairs/README.md#public-docker-image) (`0.2.0-1`)
+and [BM image](../modules/kira/bm/README.md#public-docker-image) (`0.4.0-1`)
 are public. Their release and architecture tags are already in use.
 When reusing the same image, skip the container upload and verify it
 in step 5. Use a new build number for any replacement image.
