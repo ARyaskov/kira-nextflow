@@ -10,3 +10,7 @@ requires:
   nextflow: '>=26.10.8'
   modules:
     - kira/bm@0.1.0
+output:
+  - name: published
+    type: file
+    description: Files and directories copied to the requested output location.

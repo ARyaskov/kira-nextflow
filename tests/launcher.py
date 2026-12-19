@@ -195,7 +195,7 @@ def registry_negatives():
     assert "nextflow module run kira/hic" in help_text
     launch("--workflow", "alignment-qc", error="Missing required parameter(s): reference")
     launch("--workflow", "variant-analysis", "--reference", REFERENCE, error="Missing required parameter(s): targets")
-    launch("--workflow", "data-import", "--referenc", REFERENCE, error="--referenc ")
+    launch("--workflow", "data-import", "--referenc", REFERENCE, error="Parameter `referenc` was specified")
     launch("--workflow", "hic", "--samplesheet", EXAMPLES / "hic.csv", "--chrom_sizes", DATA / "pairs/chrom.sizes",
            "--resolutions", "100,100", error="distinct positive Hi-C resolutions")
     Path("samplesheet.csv").write_text("sample,project\nsamplesheet.csv,first project\n")

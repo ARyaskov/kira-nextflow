@@ -2,7 +2,8 @@
 
 Collate SAM or BAM alignments, deduplicate Hi-C pairs and bin contacts
 with Nextflow 26.10.8 or later, Java 25 and Docker. The bundled configuration
-selects public GHCR images and the registry installs pinned process modules.
+selects public GHCR images and the registry installs the pinned
+`kira/bam` and `kira/pairs` process modules.
 
 ```sh
 nextflow module run kira/hic -version 0.1.0 \

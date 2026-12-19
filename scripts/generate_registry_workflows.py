@@ -53,6 +53,10 @@ def inline_workflow(mode):
         imports = registry_includes(qc_includes) + imports
         qc_body = replace(qc_body, "    UNIQUE_SAMPLES(samples)\n", "")
         qc_body = qc_body.replace("UNIQUE_SAMPLES.out.unique_rows", "samples")
+        # The complete validated sheet is available before the QC tasks start.
+        qc_body = qc_body[:qc_body.index("    def inputs =")] + """    def reads_by_id = [:]
+    sample_rows.each { row -> reads_by_id[row[0].id] = row }
+    ready = KIRA_QC.out.json.map { meta, _reports -> reads_by_id[meta.id] }"""
         # The entry point validates the complete sample set, including the SOLID layout.
         end = body.index("\n    SOLID(" if mode == "variant-analysis" else "\n    INDEX(")
         body = qc_body + body[end:]
@@ -62,9 +66,14 @@ def inline_workflow(mode):
     elif mode == "hic":
         body = replace(body, "    UNIQUE_SAMPLES(alignments)\n", "")
         body = replace(body, "UNIQUE_SAMPLES.out.unique_rows", "samples")
+        body = replace(body, "samples.map { meta, path -> tuple(meta, 'collate', [path], [:]) }",
+                       "samples.map { row -> tuple(row[0], 'collate', [row[1]], [:]) }")
+        body = replace(body, "[bam, chrom_sizes]", "[bam as Path, chrom_sizes as Path]")
     else:
         body = replace(body, "    PROJECTS(projects)\n", "")
         body = replace(body, "PROJECTS.out.unique_rows", "samples")
+        body = replace(body, "samples.map { meta, project ->",
+                       "samples.map { row ->\n            def meta = row[0]\n            def project = row[1]")
         _, _, unique_body, _ = parts(SOURCE / "common.nf")
         start = body.index("    RUNS(\n")
         end = body.index("\n    )", start)
@@ -75,47 +84,89 @@ def inline_workflow(mode):
         body = body.split("\n    def members =", 1)[0]
         body = replace(body, "def rows = EXPORT.out.results", "def dataset_rows = EXPORT.out.results")
         body = replace(body, "imported_runs = rows.filter", "imported_runs = dataset_rows.filter")
+        body = replace(body, "dataset_rows.filter { _m, _key, kind, _id, _path, _files -> kind == 'srr' }.map { m, _key, _kind, run, _path, files -> importedReads(m, run, files) }",
+                       "dataset_rows.filter { row -> row[2] == 'srr' }.map { row -> importedReads(row[0], row[3], row[5]) }")
+        helpers = helpers.replace("parser.parseText(root.resolve('manifest.json').text)", "parser.parseText(root.resolve('manifest.json').text) as Map")
+        helpers = helpers.replace("parser.parseText(project.resolve('kira-bm.lock').text)", "parser.parseText(project.resolve('kira-bm.lock').text) as Map")
+        helpers = helpers.replace('"${meta.id}.${run}".toString()', '"${meta.id}.${run}" as String')
+        helpers = replace(helpers, "def importedReads(meta, run, files) {", "def importedReads(meta, run, files) -> Tuple {")
+        helpers = replace(helpers, 'error("Expected one single read file or one complete mate pair for ${sample.id}")',
+                          'throw new IllegalArgumentException("Expected one single read file or one complete mate pair for ${sample.id}")')
+        helpers = replace(helpers, "tuple(meta, dataset.key, dataset.dataset_type, dataset.id, path, files)",
+                          "tuple(meta, dataset.key, dataset.dataset_type, dataset.id, path, files, project)")
+        body = replace(body, ".map { row -> importedReads(row[0], row[3], row[5]) }",
+                       ".map { row ->\n        def reads = importedReads(row[0], row[3], row[5])\n        tuple(reads[0], reads[1], reads[2], row[6])\n    }")
+        body = replace(body, ".map { id, rows ->", ".map { group ->\n            def id = group[0]\n            def rows = group[1]")
         outputs["reads"] = replace(outputs["reads"], "RUNS.out.unique_rows", "checked")
+
+    if mode == "alignment-qc":
+        start = body.index("        ready.combine(index).map { meta, layout, reads, idx ->")
+        end = body.index("\n        }", start) + len("\n        }")
+        expression = body[start:end].split(" ->\n", 1)[1].rsplit("\n        }", 1)[0].strip()
+        helpers += "\n\ndef alignmentInput(row, reference) {\n    def meta = row[0]\n    def layout = row[1]\n    def reads = row[2]\n    def idx = row[3]\n    " + expression + "\n}"
+        body = body[:start] + "        ready.combine(index).map { row -> alignmentInput(row, reference) }" + body[end:]
+    if mode == "variant-analysis":
+        body = replace(body, "[targets, vcf]", "[targets as Path, vcf as Path]")
+        body = replace(body, "[vcf, targets]", "[vcf as Path, targets as Path]")
+
+    for line in imports:
+        alias = line.split(" }", 1)[0].split()[-1]
+        result = "out_" + alias.lower()
+        body = replace(body, f"    {alias}(", f"    {result} = {alias}(")
+        body = body.replace(f"{alias}.out.", f"{result}.")
+        outputs = {key: value.replace(f"{alias}.out.", f"{result}.") for key, value in outputs.items()}
+
+    # Typed mix accepts one source at a time.
+    outputs["versions"] = re.sub(
+        r"\.mix\(([^()]*)\)",
+        lambda match: "".join(f".mix({source.strip()})" for source in match[1].split(",")),
+        outputs["versions"],
+    )
 
     return imports, helpers, body, outputs
 
 
 def publication(mode, outputs):
     # The output layout is the same as the repository launcher.
-    def mix(*keys):
-        first, *rest = [outputs[key] for key in keys]
-        return first + (".mix(" + ", ".join(rest) + ")" if rest else "")
-
     lines = []
     if mode == "variant-analysis":
-        lines.append(f"    products = {mix('vcf', 'report', 'counts', 'count_diagnostics')}")
+        products = [outputs[key] for key in ("vcf", "report", "counts", "count_diagnostics")]
     elif mode == "alignment-qc":
-        lines.append(f"    products = {mix('bam', 'bai', 'flagstat', 'coverage', 'reference_index')}")
+        products = [outputs[key] for key in ("bam", "bai", "flagstat", "coverage", "reference_index")]
     elif mode == "hic":
-        lines.append(f"    products = {outputs['results']}")
+        products = [outputs["results"]]
     else:
         lines.extend([
             f"    def published_projects = {outputs['project']}.map {{ m, p -> tuple(m, [p.resolve('.kira-bm'), p.resolve('kira-bm.lock')]) }}",
             f"    imported = {outputs['reads']}",
-            "        .map { m, layout, reads -> tuple(m.bm_project, m, layout, reads) }",
-            f"        .combine({outputs['project']}.map {{ m, project -> tuple(m.id, project) }}, by: 0)",
-            "        .map { id, m, layout, reads, project -> importedRow(id, m, layout, reads, project) }",
+            "        .map { row -> importedRow(row[0].bm_project, row[0], row[1], row[2], row[3]) }",
             "        .collectFile(name: 'samplesheet.csv', seed: 'sample,fastq_1,fastq_2,layout,batch\\n', sort: true)",
-            "        .map { csv -> tuple('data-import/', csv) }",
-            f"    products = published_projects.mix({outputs['manifest']}, {outputs['verified']})",
+            "        .map { csv -> tuple('data-import/', resultPathList(csv)) }",
         ])
+        products = ["published_projects", outputs["manifest"], outputs["verified"]]
+
+    def target(expr, suffix=""):
+        return f'{expr}.map {{ m, paths -> tuple("{mode}/${{m.id}}/{suffix}", resultPathList(paths)) }}'
+
+    targets = [target(product) for product in products]
+    if mode in ("variant-analysis", "alignment-qc"):
+        qc = ["data", "summary", "report_html", "json", "html", "zip"]
+        targets += [target(f"out_kira_qc.{name}", "qc/") for name in qc]
+        targets.append(target("out_kira_qc.paired_summary.filter { _m, path -> path != null }", "qc/"))
+    if mode == "variant-analysis":
+        targets += [target(outputs[key], "overlaps/") for key in ("overlaps", "overlap_diagnostics")]
+    if mode == "data-import":
+        targets.append("imported")
 
     lines += [
         f'    {outputs["versions"]}.view {{ m, version -> "${{m.id}} used ${{version}}" }}',
-        f'    files = products.map {{ m, paths -> tuple("{mode}/${{m.id}}/", paths) }}',
+        f"    files = {targets[0]}",
+        *[f"        .mix({value})" for value in targets[1:]],
+        "", "    published = files.map { directory, paths ->",
+        "        publishResultPaths(workflow.workDir, file(params.outdir), directory, paths)",
+        "    }",
+        "", "    emit:", "    published", "}",
     ]
-    if mode in ("variant-analysis", "alignment-qc"):
-        lines.append(f'        .mix(({outputs["qc"]}).map {{ m, paths -> tuple("{mode}/${{m.id}}/qc/", paths) }})')
-    if mode == "variant-analysis":
-        lines.append(f'        .mix(({mix("overlaps", "overlap_diagnostics")}).map {{ m, paths -> tuple("{mode}/${{m.id}}/overlaps/", paths) }})')
-    if mode == "data-import":
-        lines.append("        .mix(imported)")
-    lines += ["", "    publish:", "    outputs = files", "}"]
     return "\n".join(lines)
 
 
@@ -131,20 +182,13 @@ def render_main(mode, arguments):
     if mode == "data-import":
         inputs += "\n// Use the published project tree" + imported
 
-    params = [
-        f"params.workflow = '{mode}'",
-        "params.samplesheet = 'samplesheet.csv'",
-        *[f"params.{name} = null" for name in arguments],
-        "params.outdir = 'results'",
-        "params.help = false",
-    ]
     syntax = " ".join(f"--{name} VALUE" for name in arguments)
     syntax = f" {syntax}" if syntax else ""
     entry = [
-        "workflow {", "    main:",
+        f"workflow KIRA_{mode.upper().replace('-', '_')} {{", "    main:",
         "    if (params.help.toString() == 'true') {",
         f'        log.info("nextflow module run kira/{mode} -version 0.1.0 [--samplesheet samplesheet.csv]{syntax} [--outdir results]")',
-        "        exit(0)", "    }",
+        "        exit(0, '')", "    }",
         "    validateParameters(monochrome_logs: true)",
         "    def sheet = inputPath(launchDir, params.samplesheet, 'samplesheet', false)",
         f"    def sample_rows = sampleRows('{mode}', sheet)",
@@ -153,17 +197,16 @@ def render_main(mode, arguments):
     for name in arguments:
         value = f"hicResolutions(params.{name})" if name == "resolutions" else f"inputPath(launchDir, params.{name}, '{name}', false)"
         entry.append(f"    def {name} = {value}")
-    output = (ROOT / "main.nf").read_text().split("\noutput {", 1)[1]
+    inputs = inputs.replace("reads.add(second)", "reads = reads + [second]").replace("def seen = [] as Set", "def seen = new HashSet()")
     sections = [
-        HEADER + "\ninclude { validateParameters } from 'plugin/nf-schema'\n" + "\n".join(imports),
-        inputs.strip(), helpers, "\n".join(params),
+        HEADER + "\nnextflow.enable.types = true\n\ninclude { validateParameters } from 'plugin/nf-schema'\n" + "\n".join(imports),
+        inputs.strip(), helpers, (ROOT / "workflows/registry-publish.nf").read_text().strip(),
         "\n".join(entry) + "\n\n" + body + "\n\n" + publication(mode, outputs),
-        "output {" + output.rstrip(),
     ]
     return "\n\n".join(section for section in sections if section) + "\n"
 
 
-def render_config(tools):
+def render_config(mode, tools, arguments):
     root = (ROOT / "nextflow.config").read_text()
     docker = root.split("    docker {\n", 1)[1].split("    docker_local {", 1)[0]
     selectors = ["KIRA_" + tool.upper().replace("-", "_") for tool in tools]
@@ -173,8 +216,16 @@ def render_config(tools):
         if not match:
             raise ValueError(f"Missing Docker image for {selector}")
         definitions.append(f"    withName: {selector} {{\n        container = '{match[1]}'\n    }}")
+    defaults = [
+        f"    workflow = '{mode}'",
+        "    samplesheet = 'samplesheet.csv'",
+        *[f"    {name} = null" for name in arguments],
+        "    outdir = 'results'",
+        "    help = false",
+    ]
     return (
         HEADER + "\n" + root[root.index("plugins {"):root.index("\nprofiles {")].strip()
+        + "\n\nparams {\n" + "\n".join(defaults) + "\n}"
         + "\n\ndocker.enabled = true\ndocker.runOptions = '-u $(id -u):$(id -g)'\n"
         + "process {\n" + "\n".join(definitions) + "\n}\n\n"
         + "profiles {\n    native {\n        docker.enabled = false\n    }\n}\n"
@@ -188,6 +239,7 @@ def render_meta(mode, description, tools):
         "license: Apache-2.0\nauthors: [ARyaskov]\nmaintainers: [ARyaskov]\n"
         "requires:\n  nextflow: '>=26.10.8'\n  modules:\n"
         + "".join(f"    - kira/{tool}@{VERSIONS[tool]}\n" for tool in tools)
+        + "output:\n  - name: published\n    type: file\n    description: Files and directories copied to the requested output location.\n"
     )
 
 
@@ -207,7 +259,7 @@ def main():
         files = {
             "main.nf": render_main(mode, arguments),
             "meta.yml": render_meta(mode, description, tools),
-            "nextflow.config": render_config(tools),
+            "nextflow.config": render_config(mode, tools, arguments),
             "nextflow_schema.json": render_schema(mode),
         }
         for name, content in files.items():

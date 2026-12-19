@@ -12,3 +12,7 @@ requires:
     - kira/qc@0.1.1
     - kira/bt@0.1.2
     - kira/intervals@0.2.0
+output:
+  - name: published
+    type: file
+    description: Files and directories copied to the requested output location.

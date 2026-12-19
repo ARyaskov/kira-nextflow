@@ -126,7 +126,7 @@ nextflow run examples/subworkflows -output-dir results/subworkflows
 make test-subworkflows
 ```
 
-To maintain the Registry entry workflows, edit the shared input validation
+To maintain the standalone Registry workflows, edit the shared input validation
 and channel workflow sources, then run
 `python3 scripts/generate_registry_workflows.py`. Use
 `make registry-workflow-check` for synchronization and publication dry runs,

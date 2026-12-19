@@ -11,3 +11,7 @@ requires:
   modules:
     - kira/bam@0.2.0
     - kira/pairs@0.1.0
+output:
+  - name: published
+    type: file
+    description: Files and directories copied to the requested output location.
