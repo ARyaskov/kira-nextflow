@@ -1,10 +1,12 @@
 # Changelog
 
-## kira-nextflow 0.1.0 (unreleased)
+## [kira-nextflow 0.1.0](https://github.com/ARyaskov/kira-nextflow/releases/tag/v0.1.0) (2026-12-19)
 
 - Launch one of four workflows from the repository root with a validated
   samplesheet, shared JSON parameter schema and per-sample result directories.
   Import generates a portable samplesheet for subsequent read workflows.
+- Publish all nine modules in the Nextflow Registry and their Linux AMD64
+  and ARM64 images in GHCR.
 - Report the pipeline version in the manifest, help and run log. The nine
   module versions remain independent of the pipeline version.
 - Use `-profile docker_local` for locally built images. The `docker` profile

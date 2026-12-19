@@ -6,7 +6,7 @@ The commands below use native tools on PATH. For all four workflows, add
 To run all four workflows with local
 containers, build the seven images once with `make build-launcher-images`
 and add `-profile docker_local` to each run. For a two-image example,
-see the [Hi-C quick start](../../README.md#try-the-010-release-candidate).
+see the [Hi-C quick start](../../README.md#quick-start).
 
 The root [entry point](../../main.nf) runs one workflow per invocation.
 Use `nextflow run . --help` to list the parameters. These examples use synthetic

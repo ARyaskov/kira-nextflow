@@ -75,14 +75,22 @@ public. The pipeline release has its own checklist below.
 
 The pipeline tag, module versions and container build numbers have
 independent release cycles. The launcher includes the module sources
-directly and can run before publication to the Nextflow module registry.
+directly and can run independently of module registry installation.
+
+The v0.1.0 pipeline release uses the local verification path. Run the
+project checks with the pinned executables and Docker images. The release
+commit uses a GitHub `[skip ci]` message so that publishing its refs does
+not trigger hosted push or pull request jobs. The manual workflows remain
+available for future releases.
 
 1. Keep the pipeline version in `nextflow.config`, `tests/release.py` and
    the changelog in sync.
-2. From a clean checkout run `make test-release`, `make test-launcher`
-   and `make test-launcher-docker` with the pinned tools and local images.
-   Confirm hosted CI on the exact candidate revision. The module matrix
-   passes the tested binaries and local images to the launcher job.
+2. From a clean checkout run `make check-all` and
+   `make test-launcher-docker` with the pinned tools and local images.
+   Run `make container-test MODULE=kira/<name>` for each module.
+   For a release using hosted validation, confirm CI on the exact candidate
+   revision. For local-only publication, complete the equivalent module
+   and launcher checks before creating the tag.
 3. Follow the container steps below for QC, BT, LS aligner, BAM, intervals,
    pairs and BM. Verify the public multi-platform digests, anonymous access
    and version output. SCG and cluster are independent of the four workflows.
@@ -90,11 +98,11 @@ directly and can run before publication to the Nextflow module registry.
    `make test-launcher-release`. This uses `-profile docker` for all four
    workflows. Local builds and `make test-release` alone cannot establish
    that a public pull works.
-5. Update the availability notices, date the changelog and verify CI for
-   the final revision. After approval, tag that revision `v0.1.0` and
-   publish the GitHub release. From outside the checkout, repeat the
-   [remote run](../README.md#try-the-010-release-candidate) with local input
-   paths and verify the published results.
+5. Update the availability notices, date the changelog and check the
+   verification evidence for the final revision. After approval, tag that
+   revision `v0.1.0` and publish the GitHub release. From outside the
+   checkout, repeat the [remote run](../README.md#quick-start) with local
+   input paths and verify the published results.
 
 ## Configure once
 

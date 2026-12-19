@@ -4,7 +4,7 @@ Run variant analysis, alignment QC, Hi-C contact processing or verified
 dataset import from a CSV file. The launcher and four workflows ship
 together. The nine reusable DSL2 modules below have independent versions.
 
-## Try the 0.1.0 release candidate
+## Quick start
 
 From the repository root, use [Nextflow 26.10.8 and Java 25](docs/installation.md)
 with Docker. The first run downloads the public BAM and pairs images for
@@ -29,9 +29,9 @@ sheets, required parameters and results.
 | `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image), [intervals](modules/kira/intervals/README.md#public-docker-image), [pairs](modules/kira/pairs/README.md#public-docker-image), [BM](modules/kira/bm/README.md#public-docker-image) and [cluster](modules/kira/cluster/README.md#public-docker-image) images. All four launcher workflows are available with the public images. |
 | `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
 
-After the `v0.1.0` tag is available, run from a directory
-containing your own [samplesheet](examples/launcher/samplesheet.csv) and
-reference. The launcher reads paths inside a CSV relative to the CSV file.
+To run the released pipeline, use a directory containing your own
+[samplesheet](examples/launcher/samplesheet.csv) and reference. The launcher
+reads paths inside a CSV relative to the CSV file.
 
 ```sh
 nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
