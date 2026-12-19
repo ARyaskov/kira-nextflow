@@ -26,7 +26,7 @@ sheets, required parameters and results.
 | --- | --- |
 | No profile | Install the selected executables on the worker PATH. |
 | `-profile docker_local` | Use images built from the checkout. This replaces the previous local use of `-profile docker`. |
-| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image), [intervals](modules/kira/intervals/README.md#public-docker-image) and [pairs](modules/kira/pairs/README.md#public-docker-image) images. Run `alignment-qc`, `variant-analysis` and `hic` directly. Data import still requires a local image build. |
+| `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image), [intervals](modules/kira/intervals/README.md#public-docker-image), [pairs](modules/kira/pairs/README.md#public-docker-image) and [BM](modules/kira/bm/README.md#public-docker-image) images. All four launcher workflows are available with the public images. |
 | `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
 
 After the `v0.1.0` tag is available, run from a directory

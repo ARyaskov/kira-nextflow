@@ -2,7 +2,11 @@
 
 `KIRA_BM` wraps the 21 top-level commands of [kira-biodata-manager 0.4.0](https://crates.io/crates/kira-biodata-manager/0.4.0).
 It runs `kira-bm --non-interactive` once per request. Index queries refresh
-the index before reading it. The module version is 0.1.0.
+the index before reading it. Install the module in your Nextflow project.
+
+```sh
+nextflow module install kira/bm -version 0.1.0
+```
 
 ## Requirements
 
@@ -18,25 +22,66 @@ unavailable there, provide `prefetch` and `fasterq-dump` on the worker.
 The image does not include SRA Toolkit. The tools command only prints
 the upstream installation instructions.
 
-## Project handoff
+## Public Docker image
 
-From a workflow at the repository root, pass the project directory that
-contains `.kira-bm/` and `kira-bm.lock`. Use the emitted project for the
-next task. Keep the Nextflow work directory outside the input project.
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-biodata-manager-nextflow)
+provides `kira-bm 0.4.0` and Python 3 for Linux AMD64 and ARM64. The release
+tag is `ghcr.io/aryaskov/kira-biodata-manager-nextflow:0.4.0-1`. To use the
+verified manifest digest, add this to your project's `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_BM {
+        container = 'ghcr.io/aryaskov/kira-biodata-manager-nextflow@sha256:65489881e6c7e948e4462bdca23a8604c4388679fa0484a1c3832845fc54e1d1'
+    }
+}
+```
+
+## Offline smoke test
+
+Create a small FASTA file in the project directory.
+
+```sh
+printf '>synthetic\nACGTAC\n' > reads.fa
+```
+
+Save this workflow as `main.nf` and run `nextflow run .`. The report
+contains `total_bases: 6`.
 
 ```nextflow
-include { KIRA_BM as VERIFY } from './modules/kira/bm'
-include { KIRA_BM as EXPORT } from './modules/kira/bm'
+include { KIRA_BM } from 'kira/bm'
 
 workflow {
-    def source = file('tests/fixtures/bm/project', checkIfExists: true)
+    KIRA_BM(tuple([id: 'Smoke'], 'stats', [file('reads.fa', checkIfExists: true)], [:]))
+    KIRA_BM.out.report.view()
+}
+```
+
+## Project handoff
+
+Pass the project directory that contains `.kira-bm/` and `kira-bm.lock`. Use the emitted project for the
+next task. Keep the Nextflow work directory outside the input project.
+
+Place your input project in `data` in the workflow directory. Save this
+workflow as `main.nf` and use `nextflow run .`.
+
+```nextflow
+include { KIRA_BM as VERIFY } from 'kira/bm'
+include { KIRA_BM as EXPORT } from 'kira/bm'
+
+workflow {
+    def source = file('data', checkIfExists: true)
     VERIFY(tuple([id: 'Demo'], 'verify', [source], [:]))
     EXPORT(VERIFY.out.project.map { m, p -> tuple(m, 'export', [p], [target: 'nextflow']) })
     EXPORT.out.primary.view()
 }
 ```
 
-Run `nextflow run examples/bm -output-dir results/bm` in this repository
+A successful run prints the path to the exported samplesheet.
+Run `nextflow run examples/bm -output-dir results/bm` from the source checkout
 to verify a small synthetic project, export its Nextflow samplesheet and
 compute statistics for the two reads separately. This example needs no
 provider downloads.
@@ -111,8 +156,8 @@ Bundle import verifies the bundle and populates the task cache. To restore
 the project, provide the bundle's lockfile as an additional input.
 
 ```nextflow
-include { KIRA_BM as IMPORT } from './modules/kira/bm'
-include { KIRA_BM as RESTORE } from './modules/kira/bm'
+include { KIRA_BM as IMPORT } from 'kira/bm'
+include { KIRA_BM as RESTORE } from 'kira/bm'
 
 workflow {
     def bundle = file('transfer', checkIfExists: true)
