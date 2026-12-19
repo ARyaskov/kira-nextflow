@@ -169,8 +169,9 @@ The `docker` profile selects versioned GHCR tags. The
 [LS aligner](../modules/kira/ls-aligner/README.md#public-docker-image),
 [BAM](../modules/kira/bam/README.md#public-docker-image),
 [intervals](../modules/kira/intervals/README.md#public-docker-image),
-[pairs](../modules/kira/pairs/README.md#public-docker-image) and
-[BM](../modules/kira/bm/README.md#public-docker-image) images support
+[pairs](../modules/kira/pairs/README.md#public-docker-image),
+[BM](../modules/kira/bm/README.md#public-docker-image) and
+[cluster](../modules/kira/cluster/README.md#public-docker-image) images support
 Linux AMD64 and ARM64. Run any example below from the checkout root without
 a registry login or a local build.
 
@@ -183,6 +184,7 @@ nextflow run examples/bam -profile docker -output-dir results/bam-public
 nextflow run examples/intervals -profile docker -output-dir results/intervals-public
 nextflow run examples/pairs -profile docker -output-dir results/pairs-public
 nextflow run examples/bm -profile docker -output-dir results/bm-public
+nextflow run examples/cluster -profile docker -output-dir results/cluster-public
 nextflow run . -profile docker --workflow data-import --samplesheet examples/launcher/projects.csv --outdir results/public
 nextflow run . -profile docker -params-file examples/launcher/hic.json
 nextflow run . -profile docker --workflow variant-analysis --samplesheet examples/launcher/samplesheet.csv \
@@ -191,7 +193,7 @@ nextflow run . -profile docker --workflow alignment-qc --samplesheet examples/la
   --reference tests/fixtures/bt/ref.fa --outdir results/public
 ```
 
-Use `docker_local` for locally built images, including the unpublished cluster image.
+Use `docker_local` for locally built images.
 Run `make test-release` to check both image mappings without pulling images.
 
 Use Docker with BuildKit (including OrbStack on macOS). Share the checkout,

@@ -4,34 +4,81 @@
 [kira-cluster 0.3.0](https://github.com/ARyaskov/kira-cluster/releases/tag/v0.3.0).
 It performs approximate sequence clustering and indexed search.
 Use Nextflow 26.10.8 or later and provide Python 3.10+ (standard library)
-and the exact executable on every worker. The repository image includes both.
+and the exact executable on every worker for native runs. The public
+image includes both.
+
+Install the module in your project.
+
+```sh
+nextflow module install kira/cluster -version 0.1.0
+```
 
 ```sh
 cargo install kira-cluster --version '=0.3.0' --locked
 ```
 
+## Public Docker image
+
+The [Nextflow image](https://github.com/ARyaskov/kira-nextflow/pkgs/container/kira-cluster-nextflow)
+provides `kira-cluster 0.3.0` and Python 3 for Linux AMD64 and ARM64.
+The release tag is `ghcr.io/aryaskov/kira-cluster-nextflow:0.3.0-1`.
+To pin the verified manifest digest, add this to your `nextflow.config`.
+The user mapping keeps output files writable on Linux.
+
+```groovy
+docker.enabled = true
+docker.runOptions = '-u $(id -u):$(id -g)'
+process {
+    withName: KIRA_CLUSTER {
+        container = 'ghcr.io/aryaskov/kira-cluster-nextflow@sha256:f0b1737c7eac52a84188ea3de94698e65992ebb822d0413d45f3aed2f6ec1b39'
+    }
+}
+```
+
 ## Example
 
-In a script at the root of this repository, pass the database to the
-index builder, then use that index with a query file.
+Create these small synthetic input files in your Nextflow project.
+
+```sh
+mkdir -p data
+cat > data/targets.fa <<'FA'
+>oak
+ACGTAGCTACGTTAGCGATCGATACCGGATCA
+>oak_copy
+ACGTAGCTACGTTAGCGATCGATACCGGATCA
+>pine
+TTGGAACCTTAAGGCCTTGGAACTTGGATTCC
+FA
+cat > data/query.fa <<'FA'
+>find_pine
+TTGGAACCTTAAGGCCTTGGAACTTGGATTCC
+FA
+```
+
+Pass the database to the index builder and search with the query file.
+Save this workflow as `main.nf` and run `nextflow run .`.
 
 ```nextflow
-include { KIRA_CLUSTER as CREATE } from './modules/kira/cluster'
-include { KIRA_CLUSTER as BUILD } from './modules/kira/cluster'
-include { KIRA_CLUSTER as SEARCH } from './modules/kira/cluster'
+include { KIRA_CLUSTER as CREATE } from 'kira/cluster'
+include { KIRA_CLUSTER as BUILD } from 'kira/cluster'
+include { KIRA_CLUSTER as SEARCH } from 'kira/cluster'
 
 workflow {
-    def data = file('tests/fixtures/cluster')
+    def data = file('data', checkIfExists: true)
     CREATE(tuple([id: 'Demo'], 'createdb', [data.resolve('targets.fa')], [:]))
     BUILD(CREATE.out.primary.map { m, db -> tuple(m, 'build-index', [db], [k: 5, m: 8]) })
     SEARCH(BUILD.out.primary.map { m, idx ->
-        tuple(m, 'search-index', [idx, data.resolve('query.fa')], [format_output: 'query,target,pident'])
+        tuple(m, 'search-index', [idx, data.resolve('query.fa')], [format_output: 'query,target,pident', format_header: true])
     })
     SEARCH.out.primary.view()
 }
 ```
 
-Run `nextflow run examples/cluster -output-dir results/cluster` to exercise
+The hits table at the printed path contains a match of `find_pine` to
+`pine` at 100 percent identity.
+
+From the source checkout, run
+`nextflow run examples/cluster -output-dir results/cluster` to exercise
 every command with synthetic data. The full example adds a second database,
 so both queries have hits.
 
