@@ -1,4 +1,4 @@
-"""Exercise the root launcher with native or containerized tools from a separate launch directory."""
+"""Exercise the local and Registry workflow launchers from a separate launch directory."""
 import argparse
 import csv
 import json
@@ -24,12 +24,16 @@ PROCESS = {
 }
 
 
+def task_alias(task):
+    return task["name"].split(" ")[0].split(":")[-1]
+
+
 def check_containers(trace, images):
     with open(trace) as stream:
         tasks = list(csv.DictReader(stream, delimiter="\t"))
     assert tasks, trace
     for task in tasks:
-        alias = task["name"].split(" ")[0].split(":")[-1]
+        alias = task_alias(task)
         image = images[PROCESS[alias]]
         script, = Path("work").glob(task["hash"] + "*/.command.run")
         assert any("docker run " in line and image in line.split()
@@ -39,11 +43,27 @@ def check_containers(trace, images):
 
 def launch(*args, error=None, trace=None):
     options = []
-    if profile:
+    if profile and not registry:
         options += ["-profile", profile]
     if trace:
         options += ["-with-trace", trace]
-    log = run("nextflow", "run", ROOT, *options, *args, error=error)
+    if registry:
+        if "--workflow" in args:
+            index = args.index("--workflow")
+            name = args[index + 1]
+            args = args[:index] + args[index + 2:]
+        elif "-params-file" in args:
+            name = read(args[args.index("-params-file") + 1])["workflow"]
+        else:
+            raise ValueError("The Registry test must select a workflow")
+        mode = name.removeprefix("KIRA_").lower().replace("_", "-")
+        if registry == "public":
+            command = ["nextflow", "module", "run", f"kira/{mode}", "-version", "0.1.0"]
+        else:
+            command = ["nextflow", "module", "run", Path(registry) / mode]
+    else:
+        command = ["nextflow", "run", ROOT]
+    log = run(*command, *options, *args, error=error)
     if profile and trace:
         check_containers(trace, images)
     if error:
@@ -103,8 +123,8 @@ def alignment():
         launch(*args, trace=trace)
         with open(trace) as stream:
             tasks = list(csv.DictReader(stream, delimiter="\t"))
-        assert len(tasks) == 9 and sum(":INDEX " in t["name"] for t in tasks) == 1, tasks
-        coverage, = [t for t in tasks if ":COVERAGE (001 " in t["name"]]
+        assert len(tasks) == 9 and sum(task_alias(t) == "INDEX" for t in tasks) == 1, tasks
+        coverage, = [t for t in tasks if task_alias(t) == "COVERAGE" and "(001 " in t["name"]]
         for task in tasks:
             execute = label == "initial" or (label == "recover" and task == coverage)
             assert task["status"] == ("COMPLETED" if execute else "CACHED"), task
@@ -170,19 +190,51 @@ def negatives():
         launch("--workflow", "alignment-qc", "--reference", REFERENCE, error=message)
 
 
+def registry_negatives():
+    help_text = launch("--workflow", "hic", "--help")
+    assert "nextflow module run kira/hic" in help_text
+    launch("--workflow", "alignment-qc", error="Missing required parameter(s): reference")
+    launch("--workflow", "variant-analysis", "--reference", REFERENCE, error="Missing required parameter(s): targets")
+    launch("--workflow", "data-import", "--referenc", REFERENCE, error="--referenc ")
+    launch("--workflow", "hic", "--samplesheet", EXAMPLES / "hic.csv", "--chrom_sizes", DATA / "pairs/chrom.sizes",
+           "--resolutions", "100,100", error="distinct positive Hi-C resolutions")
+    Path("samplesheet.csv").write_text("sample,project\nsamplesheet.csv,first project\n")
+    launch("--workflow", "data-import", error="Project ID conflicts")
+    shutil.copyfile(DATA / "bt/left reads.fq", "read.fq")
+    Path("samplesheet.csv").write_text("sample,fastq_1\nA,read.fq\na,read.fq\n")
+    launch("--workflow", "alignment-qc", "--reference", REFERENCE, error="Duplicate sample ID")
+    Path("samplesheet.csv").write_text("sample,fastq_1\nA,read.fq\nB,absent.fq\n")
+    launch("--workflow", "alignment-qc", "--reference", REFERENCE, error="Invalid fastq_1 for B")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Checks require Python assertions")
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", choices=["docker_local", "docker"])
-    profile = parser.parse_args().profile
+    parser.add_argument("--registry", nargs="?", const="public", metavar="LOCAL_MODULES",
+                        help="Run Registry workflows from public versions or a local module staging directory.")
+    args = parser.parse_args()
+    registry = args.registry
+    if registry and args.profile:
+        parser.error("Registry workflow tests use the bundled Docker configuration.")
+    if registry and registry != "public":
+        registry = str(Path(registry).resolve())
+    profile = "docker" if registry else args.profile
     images = expected_images(profile) if profile else {}
-    os.environ.update(NXF_OFFLINE="true", NXF_ANSI_LOG="false")
+    os.environ.update(NXF_ANSI_LOG="false")
+    if registry:
+        os.environ.pop("NXF_REGISTRY_TOKEN", None)
+        os.environ.pop("NXF_OFFLINE", None)
+    else:
+        os.environ["NXF_OFFLINE"] = "true"
     with tempfile.TemporaryDirectory(prefix="kira-launcher-") as tmp:
         os.chdir(tmp)
         import_and_call()
         alignment()
         contacts()
-        if not profile:
+        if registry:
+            registry_negatives()
+        elif not profile:
             shutil.copyfile(DATA / "bt/left reads.fq", "read.fq")
             negatives()

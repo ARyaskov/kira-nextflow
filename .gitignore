@@ -8,5 +8,6 @@ __pycache__/
 .nf-test.log*
 .nf-test-*.nf
 modules/*/*/.module-info
+/modules/kira/*/modules/
 .tools/
 *.sif

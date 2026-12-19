@@ -1,0 +1,14 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/variant-analysis
+version: 0.1.0
+kind: Workflow
+description: Quality control, SOLID variant calling and target interval analysis.
+license: Apache-2.0
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+  modules:
+    - kira/qc@0.1.1
+    - kira/bt@0.1.2
+    - kira/intervals@0.2.0

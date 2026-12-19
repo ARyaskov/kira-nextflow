@@ -12,6 +12,8 @@ def expected_images(profile):
     target = {"docker": "release-image", "docker_local": "image-name"}[profile]
     images = {}
     for spec in sorted((ROOT / "modules/kira").glob("*/meta.yml")):
+        if "kind: Process" not in spec.read_text().splitlines():
+            continue
         module = spec.parent.name
         selector = "KIRA_" + module.upper().replace("-", "_")
         images[selector] = subprocess.check_output(

@@ -2,7 +2,8 @@
 
 Run variant analysis, alignment QC, Hi-C contact processing or verified
 dataset import from a CSV file. The launcher and four workflows ship
-together. The nine reusable DSL2 modules below have independent versions.
+together. The Registry also provides four directly runnable workflows and nine
+reusable DSL2 process modules with independent versions.
 
 ## Quick start
 
@@ -29,14 +30,45 @@ sheets, required parameters and results.
 | `-profile docker` | Use the public [QC](modules/kira/qc/README.md#public-docker-image), [SCG](modules/kira/scg/README.md#public-docker-image), [BT](modules/kira/bt/README.md#public-docker-image), [LS aligner](modules/kira/ls-aligner/README.md#public-docker-image), [BAM](modules/kira/bam/README.md#public-docker-image), [intervals](modules/kira/intervals/README.md#public-docker-image), [pairs](modules/kira/pairs/README.md#public-docker-image), [BM](modules/kira/bm/README.md#public-docker-image) and [cluster](modules/kira/cluster/README.md#public-docker-image) images. All four launcher workflows are available with the public images. |
 | `-profile apptainer` | Supply local SIF files as described in the [installation guide](docs/installation.md#containers). |
 
-To run the released pipeline, use a directory containing your own
-[samplesheet](examples/launcher/samplesheet.csv) and reference. The launcher
-reads paths inside a CSV relative to the CSV file.
+## Run directly from the Nextflow Registry
+
+In a directory with the required inputs and a CSV samplesheet, use
+Nextflow 26.10.8 or later and Docker. The Registry resolves pinned process
+modules automatically, and the workflow configuration selects the public
+images. No checkout or registry credentials are required.
+
+| Workflow module | Input | Results |
+| --- | --- | --- |
+| [kira/variant-analysis](https://registry.nextflow.io/modules/kira/variant-analysis@0.1.0) | Reads, reference and target BED | QC, VCF, target counts and overlap pairs |
+| [kira/alignment-qc](https://registry.nextflow.io/modules/kira/alignment-qc@0.1.0) | Reads and reference | QC, sorted BAM, BAI and statistics |
+| [kira/hic](https://registry.nextflow.io/modules/kira/hic@0.1.0) | SAM/BAM, chromosome sizes and resolutions | Pairs, contact tables and statistics |
+| [kira/data-import](https://registry.nextflow.io/modules/kira/data-import@0.1.0) | Locked dataset manager projects | Verified project data and portable reads samplesheet |
 
 ```sh
-nextflow run ARyaskov/kira-nextflow -r v0.1.0 -profile docker \
-  --workflow alignment-qc --samplesheet samplesheet.csv --reference genome.fa --outdir results
+nextflow module run kira/alignment-qc -version 0.1.0 \
+  --samplesheet samplesheet.csv --reference genome.fa --outdir results
+
+nextflow module run kira/variant-analysis -version 0.1.0 \
+  --samplesheet samplesheet.csv --reference genome.fa --targets targets.bed
+
+nextflow module run kira/hic -version 0.1.0 \
+  --samplesheet hic.csv --chrom_sizes chrom.sizes --resolutions 10000,50000
+
+nextflow module run kira/data-import -version 0.1.0 --samplesheet projects.csv
 ```
+
+Each workflow accepts `-params-file`, `--outdir` and `-resume`. The
+`-profile native` profile uses compatible executables on the worker PATH.
+See the module documentation for the
+[variant analysis](modules/kira/variant-analysis/README.md),
+[alignment QC](modules/kira/alignment-qc/README.md),
+[Hi-C](modules/kira/hic/README.md) and
+[data import](modules/kira/data-import/README.md) input contracts.
+
+The repository uses SHA-256 Git objects, which the JGit transport in
+Nextflow 26.10.8 cannot clone. Use the Registry commands above for remote
+execution, or run a native Git checkout or the release source archive
+locally.
 
 ## Module catalog
 
@@ -93,6 +125,12 @@ export PATH="$PWD/.tools/bin:$PATH"
 nextflow run examples/subworkflows -output-dir results/subworkflows
 make test-subworkflows
 ```
+
+To maintain the Registry entry workflows, edit the shared input validation
+and channel workflow sources, then run
+`python3 scripts/generate_registry_workflows.py`. Use
+`make registry-workflow-check` for synchronization and publication dry runs,
+and `make test-registry-workflows` for the public Docker acceptance checks.
 
 ## Running individual modules
 

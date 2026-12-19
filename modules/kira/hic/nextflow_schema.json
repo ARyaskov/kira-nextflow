@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KIRA hic workflow",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workflow"
+  ],
+  "properties": {
+    "workflow": {
+      "type": "string",
+      "description": "Select one KIRA subworkflow.",
+      "enum": [
+        "hic",
+        "KIRA_HIC"
+      ]
+    },
+    "samplesheet": {
+      "type": "string",
+      "pattern": "\\S",
+      "default": "samplesheet.csv",
+      "description": "CSV input file. Relative paths in its rows are resolved from its directory."
+    },
+    "reference": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "FASTA reference shared by all samples."
+    },
+    "targets": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "BED targets for variant analysis."
+    },
+    "chrom_sizes": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Tab-separated chromosome names and lengths for Hi-C."
+    },
+    "resolutions": {
+      "description": "Hi-C bin widths in bases, as a positive integer, a comma-separated string or an array.",
+      "type": [
+        "string",
+        "integer",
+        "array"
+      ],
+      "pattern": "^[1-9][0-9]*(,[1-9][0-9]*)*$",
+      "minimum": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "outdir": {
+      "type": "string",
+      "pattern": "\\S",
+      "default": "results",
+      "description": "Parent directory for workflow-specific results."
+    },
+    "help": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show usage and exit."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "workflow"
+        ],
+        "properties": {
+          "workflow": {
+            "enum": [
+              "variant-analysis",
+              "KIRA_VARIANT_ANALYSIS",
+              "alignment-qc",
+              "KIRA_ALIGNMENT_QC"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reference"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "reference"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "workflow"
+        ],
+        "properties": {
+          "workflow": {
+            "enum": [
+              "variant-analysis",
+              "KIRA_VARIANT_ANALYSIS"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "targets"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "targets"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "workflow"
+        ],
+        "properties": {
+          "workflow": {
+            "enum": [
+              "hic",
+              "KIRA_HIC"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "chrom_sizes",
+          "resolutions"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "chrom_sizes"
+              ]
+            },
+            {
+              "required": [
+                "resolutions"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

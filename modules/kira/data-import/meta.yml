@@ -1,0 +1,12 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/data-import
+version: 0.1.0
+kind: Workflow
+description: Verify dataset manager projects and publish portable workflow inputs.
+license: Apache-2.0
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+  modules:
+    - kira/bm@0.1.0

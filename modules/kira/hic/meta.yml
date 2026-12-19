@@ -1,0 +1,13 @@
+$schema: https://raw.githubusercontent.com/nextflow-io/schemas/refs/heads/main/module/v1/schema.json
+name: kira/hic
+version: 0.1.0
+kind: Workflow
+description: Collate alignments, deduplicate Hi-C pairs and bin contacts.
+license: Apache-2.0
+authors: [ARyaskov]
+maintainers: [ARyaskov]
+requires:
+  nextflow: '>=26.10.8'
+  modules:
+    - kira/bam@0.2.0
+    - kira/pairs@0.1.0

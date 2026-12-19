@@ -73,7 +73,7 @@ export NXF_DISABLE_CHECK_LATEST := true
 export NFT_JAVA_ARGS ?= -Xmx512m
 export PATH := $(CURDIR)/.tools/bin:$(PATH)
 
-.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam test-release test-launcher test-launcher-docker test-launcher-release build-launcher-images test-subworkflows test-subworkflows-docker container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
+.PHONY: help doctor lint format validate test test-integration test-examples test-ls-solid test-ls-bam test-release test-launcher test-launcher-docker test-launcher-release registry-workflow-check test-registry-workflows build-launcher-images test-subworkflows test-subworkflows-docker container-build container-test registry-dry-run check check-all clean image-name release-image package-name tool-name tool-version
 
 help:
 	@printf '%s\n' 'Select MODULE=kira/qc (default), kira/scg, kira/bt, kira/ls-aligner, kira/bam, kira/intervals, kira/pairs, kira/bm or kira/cluster' \
@@ -91,6 +91,8 @@ help:
 	  'test-launcher       Check the CSV and JSON entry point' \
 	  'test-launcher-docker  Run all four workflows with local Docker images' \
 	  'test-launcher-release  Run all four workflows with GHCR images' \
+	  'registry-workflow-check  Check generated Registry workflows and publication dry runs' \
+	  'test-registry-workflows  Run public Registry workflows with GHCR images' \
 	  'test-subworkflows  Check all four multi-tool workflows' \
 	  'test-subworkflows-docker  Check import and Hi-C in Docker' \
 	  'container-build     Build the local image' \
@@ -112,6 +114,7 @@ lint:
 
 format:
 	nextflow lint -format main.nf workflows modules subworkflows examples tests/modules tests/subworkflows nextflow.config
+	python3 scripts/generate_registry_workflows.py
 
 validate:
 	nextflow module validate "$(MODULE)"
@@ -151,6 +154,16 @@ test-launcher-docker:
 
 test-launcher-release:
 	python3 tests/launcher.py --profile docker
+
+registry-workflow-check:
+	python3 scripts/generate_registry_workflows.py --check
+	@set -e; for module in variant-analysis alignment-qc hic data-import; do \
+	  nextflow module validate "kira/$$module"; \
+	  nextflow module publish "kira/$$module" -dry-run; \
+	done
+
+test-registry-workflows:
+	python3 tests/launcher.py --registry
 
 test-subworkflows:
 	python3 tests/subworkflows.py
